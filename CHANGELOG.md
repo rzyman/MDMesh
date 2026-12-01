@@ -9,6 +9,10 @@ Unreleased.
 
 ## Unreleased
 
+New
+- The kiosk grid, and the console's kiosk preview, no longer show the "MDMesh Kiosk" title above the apps. TalkBack
+  still names the screen.
+
 ## v0.6.0 — 2026-11-27
 
 Upgrading

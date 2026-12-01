@@ -39,15 +39,14 @@ describe('rowPlates', () => {
 describe('launcherLayout (agent KioskRenderer)', () => {
   const apps = ['Scanner', 'Notes', 'Signage Player', 'Inventory management tool', 'Browser'];
 
-  it('lays a phone out in dp: 16 dp gutter, cells of at least 80 dp, header on the first icon', () => {
+  it('lays a phone out in dp: 16 dp gutter, cells of at least 80 dp, no title above the grid', () => {
     const l = launcherLayout({ w: 360, h: 780 }, apps, { iconSize: 'SMALL', exitVisible: true }, measure);
     // inner = 360 - 2 * 8 = 344; 344 / 80 = 4 columns of 86 dp.
     expect(l.columns).toBe(4);
     expect(l.cells[0].w).toBe(86);
     expect(l.cells[0].x).toBe(8);
     expect(l.cells[0].icon.x).toBe(8 + 15);
-    expect(l.header.x).toBe(l.cells[0].icon.x);
-    expect(l.header.y).toBe(24);
+    expect(l.cells[0].y).toBe(24 + 8);
     expect(l.cells[4].y).toBe(l.cells[0].y + l.cells[0].h);
   });
 
@@ -63,16 +62,6 @@ describe('launcherLayout (agent KioskRenderer)', () => {
     expect(l.cells[2].lines).toEqual(['Signage', 'Player']);
     expect(l.cells[0].h).toBe(l.cells[2].h);
     expect(l.cells[3].lines[1].endsWith('…')).toBe(true);
-  });
-
-  it('wraps the header title only, with 8 / 4 dp padding', () => {
-    const l = launcherLayout({ w: 360, h: 780 }, apps, { iconSize: 'SMALL', exitVisible: false }, measure);
-    expect(l.headerPlate).toEqual({
-      x: l.header.x - PLATE_PAD_X,
-      y: l.header.y - PLATE_PAD_Y,
-      w: measure('MDMesh Kiosk', 20, 500) + 2 * PLATE_PAD_X,
-      h: l.header.h + 2 * PLATE_PAD_Y,
-    });
   });
 
   it('gives every label of a grid row one plate width: the widest line, at most the cell less 8 dp', () => {
@@ -112,7 +101,7 @@ describe('launcherLayout (agent KioskRenderer)', () => {
     const l = launcherLayout({ w: 360, h: 780 }, apps, { iconSize: 'SMALL', exitVisible: false }, measure);
     const rows = l.elements.filter((e) => e.id.startsWith('label')).map((e) => e.row);
     expect(rows).toEqual(['row-0', 'row-0', 'row-0', 'row-0', 'row-1']);
-    expect(l.elements.find((e) => e.id === 'header')!.row).toBeUndefined();
+    expect(l.elements.find((e) => e.id === 'header')).toBeUndefined();
   });
 
   it('puts the Exit button at the bottom centre, 40 dp visible, at least 120 dp wide', () => {
@@ -161,11 +150,9 @@ describe('launcherLayout (agent KioskRenderer)', () => {
     }
     expect(top.elements.filter((e) => e.id.startsWith('label')).length).toBeLessThan(top.cells.length);
     const mid = launcherLayout({ w: 360, h: 640 }, many, { iconSize: 'SMALL', exitVisible: true, scrollY: 100 }, measure);
-    expect(mid.header.y).toBe(top.header.y - 100);
     expect(mid.cells[0].y).toBe(top.cells[0].y - 100);
     expect(mid.labelPlates[0].y).toBe(top.labelPlates[0].y - 100);
     expect(mid.exit).toEqual(top.exit);
-    expect(mid.elements.find((e) => e.id === 'header')).toBeUndefined();
     // A plate partly above the window is protected over its visible part.
     const cut = launcherLayout({ w: 360, h: 640 }, many, { iconSize: 'SMALL', exitVisible: true, scrollY: top.labelPlates[0].y + 5 }, measure);
     const p0 = cut.labelPlates[0];

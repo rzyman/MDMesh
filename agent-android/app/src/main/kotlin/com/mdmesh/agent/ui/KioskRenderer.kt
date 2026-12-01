@@ -148,9 +148,6 @@ class KioskRenderer(private val activity: ComponentActivity, private val actions
             grid = cells
             iconPx = v.dp(s.iconSize.dp)
             setPadding(0, v.dp(SPACE_24), 0, v.dp(bottom))
-            val header = v.text(activity.getString(R.string.kiosk_header), TITLE_SP, v.palette.text, true)
-            ViewCompat.setAccessibilityHeading(header, true)
-            addView(v.inGutter(header, 0))
             s.missingApp?.let { pkg ->
                 val notice = v.emptyNotice(activity.getString(R.string.kiosk_app_missing, pkg))
                 addView(v.inGutter(notice, v.dp(SPACE_16)))
@@ -292,7 +289,7 @@ private fun KioskScreen.Splash.message(context: Context): String =
     appName?.let { context.getString(R.string.kiosk_opening, it) } ?: context.getString(R.string.kiosk_loading)
 
 /**
- * The grid screen's column: the header and the empty notice above [grid] start where its first icon starts, in any
+ * The grid screen's column: the notices above [grid] start where its first icon starts, in any
  * orientation and column count. Their side margins are set from [AppGridLayout.iconStart] before each measure, so
  * they never lag a frame behind the grid.
  */
@@ -304,7 +301,7 @@ private class GridColumn(context: Context) : LinearLayout(context) {
 
     init {
         orientation = VERTICAL
-        clipToPadding = false // the header's plate reaches into the top padding
+        clipToPadding = false // a plate may reach into the padding
     }
 
     /** The floating Exit button, if any: the column ends with room for it. */
@@ -332,7 +329,7 @@ private class GridColumn(context: Context) : LinearLayout(context) {
             for (i in 0 until childCount) {
                 val child = getChildAt(i)
                 if (child === g) continue
-                // A plated header starts its plate's padding earlier, so its text still lines up with the icon.
+                // A plated text starts its plate's padding earlier, so its text still lines up with the icon.
                 val inset = (child.background as? TextPlate)?.let { child.paddingLeft } ?: 0
                 (child.layoutParams as MarginLayoutParams).apply {
                     marginStart = start - inset

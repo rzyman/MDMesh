@@ -698,7 +698,7 @@ function ScaledScreen({
   );
 }
 
-/** The launcher's dim, plates, header, grid and Exit button, at `s` px per dp. */
+/** The launcher's dim, plates, grid and Exit button, at `s` px per dp. */
 function PlacedLauncher({
   layout,
   legibility,
@@ -717,14 +717,7 @@ function PlacedLauncher({
   return (
     <>
       <div className="v2-kbg__dim" data-dim={legibility?.dim ?? 0} style={{ opacity: (legibility?.dim ?? 0) / SCRIM_STEPS }} />
-      {plate('header', layout.headerPlate)}
       {layout.labelPlates.map((p, i) => plate(`label-${i}`, p))}
-      <span
-        className="v2-kbg__header"
-        style={{ ...px(layout.header, s), fontSize: layout.header.size * s, lineHeight: `${layout.header.h * s}px` }}
-      >
-        {tiny(layout.header.size) ? bar(layout.header.w, layout.header.h) : layout.header.text}
-      </span>
       {layout.cells.map((c, i) => (
         <span key={`cell-${i}`}>
           <span className="v2-kbg__icon" style={{ ...px(c.icon, s), borderRadius: 14 * s, fontSize: c.icon.w * 0.42 * s }}>

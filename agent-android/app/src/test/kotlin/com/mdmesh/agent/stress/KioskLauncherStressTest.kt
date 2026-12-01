@@ -98,7 +98,7 @@ class KioskLauncherStressTest : KioskHarness() {
         uninstall(pinned)
         coverAndReturn()
         assertEquals(ActivityManager.LOCK_TASK_MODE_LOCKED, lockTaskState())
-        assertNotNull(findText(decor, s(R.string.kiosk_header)))
+        assertNotNull(findText(decor, app.getString(R.string.kiosk_app_missing, pinned)))
     }
 
     /** F8: the grid says plainly that the kiosk app isn't installed. */

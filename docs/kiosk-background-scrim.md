@@ -1,6 +1,6 @@
 # Kiosk background image: keeping the launcher legible (version 3.6)
 
-A kiosk background image sits under the launcher's text (header, app labels, empty-state and hold text) and its
+A kiosk background image sits under the launcher's text (app labels, empty-state and hold text) and its
 controls (the Exit button). A photo can be any brightness, so the launcher does two things, both with the kiosk
 **background colour**:
 
@@ -170,7 +170,7 @@ otherwise:                     k = the lowest s in 1..50 with worst(colour, blen
 
 - **Row uniformity (3.1)**: the labels of one grid row are one group. When any label of a row has `k > 0`, every
   label of that row gets the row's highest `k` (and, as before, the row's shared width); a row where none needs a plate
-  stays without. The header and other texts are not grouped. Each label's reported ratio is then its `worst` at that
+  stays without. Other texts are not grouped. Each label's reported ratio is then its `worst` at that
   shared `k`.
 - Both stages round (the dimmed bounds are integer colours before the plate is blended over them), as two 8-bit
   layers composite.
@@ -192,7 +192,6 @@ In dp, from the laid-out text views; padding is applied with negative margins, s
   the grid's content edges (`left` = the first cell's start, `right` = the last cell's end):
   `x = min(max(iconCentre - width / 2, left), right - width)`. Vectors: `rowPlates`.
 - **Corner radius**: 10 dp (the console's small radius, `--radius-sm`).
-- **Header**: one plate around the title text only, not the full row.
 - **App labels**: all labels of a grid row share one width (see Label rows); each centred under its icon.
 - **Other text** (hold screen, splash): one plate per text view. A single-app kiosk is previewed as its pinned app
   over the image; the splash and hold screens aren't measured.

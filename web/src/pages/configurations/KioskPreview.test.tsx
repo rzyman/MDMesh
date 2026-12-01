@@ -105,10 +105,9 @@ describe('KioskBackgroundPreview', () => {
     expect(liveText()).toMatch(/Image dimmed 30%/);
     expect(large().getAttribute('aria-label')).toMatch(/^Phone, portrait: the image filling the screen, cropped around its focal point, image dimmed 30%/);
     expect(Number(large().querySelector<HTMLElement>('.v2-kbg__dim')!.dataset.dim)).toBe(15);
-    expect(large().querySelector('[data-plate="header"]')).not.toBeNull();
     expect(large().querySelector('[data-plate="exit"]')).toBeNull();
     expect(large().querySelector('[data-plate="label-0"]')).not.toBeNull();
-    expect(within(large()).getByText('MDMesh Kiosk')).toBeTruthy();
+    expect(within(large()).queryByText('MDMesh Kiosk')).toBeNull();
     expect(within(large()).getByText('Exit kiosk')).toBeTruthy();
     expect(await violations()).toEqual([]);
   });
@@ -135,11 +134,11 @@ describe('KioskBackgroundPreview', () => {
     preview({ apps });
     await waitFor(() => expect(liveText()).toMatch(/Text \d\.\d:1/));
     const scroll = screen.getByRole('radiogroup', { name: 'Grid scroll' });
-    const firstTop = large().querySelector<HTMLElement>('.v2-kbg__header')!.style.top;
+    const firstTop = large().querySelector<HTMLElement>('.v2-kbg__label')!.style.top;
     fireEvent.click(within(scroll).getByRole('radio', { name: 'End of list' }));
     await waitFor(() => expect(liveText()).toMatch(/^Phone, portrait, end of list/));
     expect(large().getAttribute('aria-label')).toMatch(/^Phone, portrait, scrolled to the end of the list:/);
-    expect(large().querySelector<HTMLElement>('.v2-kbg__header')!.style.top).not.toBe(firstTop);
+    expect(large().querySelector<HTMLElement>('.v2-kbg__label')!.style.top).not.toBe(firstTop);
     // The last label ends above the Exit button's touch target, with 8 dp of air (px here: the same scale).
     const exit = large().querySelector<HTMLElement>('.v2-kbg__exit')!;
     const labels = [...large().querySelectorAll<HTMLElement>('.v2-kbg__label')];
@@ -152,7 +151,7 @@ describe('KioskBackgroundPreview', () => {
     expect(await violations()).toEqual([]);
     fireEvent.click(within(scroll).getByRole('radio', { name: 'Top' }));
     await waitFor(() => expect(liveText()).toMatch(/^Phone, portrait(?!, end)/));
-    expect(large().querySelector<HTMLElement>('.v2-kbg__header')!.style.top).toBe(firstTop);
+    expect(large().querySelector<HTMLElement>('.v2-kbg__label')!.style.top).toBe(firstTop);
   });
 
   it('sets each label’s one direction on its element', async () => {
@@ -195,7 +194,7 @@ describe('KioskBackgroundPreview', () => {
   it('goes back to Top when it switches to a view that doesn’t scroll, and keeps the toolbar in place', async () => {
     sampling.paint = WHITE;
     // Long enough to scroll on a phone, short enough to fit on a tablet.
-    const apps = Array.from({ length: 24 }, (_, i) => `App ${i}`);
+    const apps = Array.from({ length: 26 }, (_, i) => `App ${i}`);
     preview({ apps });
     await waitFor(() => expect(liveText()).toMatch(/Text \d\.\d:1/));
     const slot = () => document.querySelector<HTMLElement>('.v2-kbg__scroll-slot')!;
@@ -392,7 +391,6 @@ describe('the device’s grid', () => {
     sampling.paint = WHITE;
     preview({ pinned: 'Signage Player' });
     await waitFor(() => expect(large().getAttribute('aria-label')).toMatch(/^Phone, portrait: Signage Player pinned/));
-    expect(large().querySelector('.v2-kbg__header')).toBeNull();
     expect(large().querySelectorAll('.v2-kbg__label')).toHaveLength(0);
     expect(large().querySelector('.v2-kbg__exit')).toBeNull();
     expect(large().querySelector('.v2-kbg__pinned')?.textContent).toMatch(/Signage Player/);
@@ -523,8 +521,8 @@ describe('thumbnails', () => {
     preview();
     const thumb = within(screen.getByRole('list', { name: 'Screen shapes' })).getAllByRole('button')[3];
     expect(thumb.querySelector('.v2-kbg__screen .v2-kbg__text-bar')).not.toBeNull();
-    expect(within(thumb.querySelector('.v2-kbg__screen') as HTMLElement).queryByText('MDMesh Kiosk')).toBeNull();
-    expect(within(large()).getByText('MDMesh Kiosk')).toBeTruthy();
+    expect(within(thumb.querySelector('.v2-kbg__screen') as HTMLElement).queryByText('Scanner')).toBeNull();
+    expect(within(large()).getByText('Scanner')).toBeTruthy();
   });
 });
 
@@ -618,7 +616,7 @@ describe('the configuration editor', () => {
   it('previews a single-app kiosk as the pinned app', async () => {
     open({ ...withImage, mainAppId: 101 }, [row(1, 'Signage Player', 'com.example.signage')]);
     expect(await screen.findByRole('img', { name: /^Phone, portrait: Signage Player pinned/ })).toBeTruthy();
-    expect(document.querySelector('.v2-kbg__large .v2-kbg__header')).toBeNull();
+    expect(document.querySelector('.v2-kbg__large .v2-kbg__label')).toBeNull();
   });
 
   it('asks for nothing without an image', async () => {

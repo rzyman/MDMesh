@@ -15,6 +15,7 @@ import com.mdmesh.agent.ui.KioskScreen
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -111,10 +112,10 @@ class SemanticsTest {
 
     private fun cells(root: View): ViewGroup = s.find(root, AppGridLayout::class.java)!!
 
-    @Test fun `the launcher's header and hold title are headings, and each screen has a pane title`() {
+    @Test fun `the launcher shows no title but names its pane, the hold title is a heading`() {
         val a = s.kioskScreen(grid())
         val root = a.findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
-        assertTrue(heading(text(root, str(R.string.kiosk_header))))
+        assertNull(s.find(root, TextView::class.java) { it.text.toString() == str(R.string.kiosk_header) })
         assertEquals(str(R.string.kiosk_header), root.accessibilityPaneTitle)
         s.close()
         val held = s.kioskScreen(KioskScreen.Hold(KioskPalette.DEFAULT, KioskExit.VISIBLE))

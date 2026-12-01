@@ -102,9 +102,6 @@ class KioskBackdropStressTest : KioskHarness() {
         // A black and white checkerboard: plates are solid where the scrim alone leaves a text under 4.5:1, none where
         // it doesn't.
         assertTrue(plated.all { (it.background as TextPlate).step.let { s -> s == 0 || s == KioskScrim.STEPS } })
-        val header = plated.first { it.text == s(R.string.kiosk_header) }
-        val rect = (header.background as TextPlate).plateRect(android.graphics.RectF())
-        assertTrue("the header plate hugs its text", rect.width() < header.width)
         for (t in plated) {
             assertFalse("a plate is never clipped by its parent's padding", (t.parent as ViewGroup).clipToPadding)
         }
