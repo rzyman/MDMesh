@@ -16,7 +16,7 @@
   "src/data/fleetHealth.ts": 5,
   "src/data/kiosk.ts": 3,
   "src/data/kioskBackground.ts": 7,
-  "src/data/kioskLauncherLayout.ts": 2,
+  "src/data/kioskLauncherLayout.ts": 1,
   "src/data/managedAppPermissions.ts": 31,
   "src/data/presence.ts": 2,
   "src/data/updateStatus.ts": 20,

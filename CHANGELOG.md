@@ -9,6 +9,10 @@ Unreleased.
 
 ## Unreleased
 
+New
+- The kiosk grid, and the console's kiosk preview, no longer show the "MDMesh Kiosk" title above the apps. TalkBack
+  still names the screen.
+
 Fixes
 - The kiosk grid leaves out apps it can't open (helpers with no launcher entry), so no tile does nothing when tapped.
   They stay allowed, so the apps that use them keep working. The console's kiosk preview still shows them.

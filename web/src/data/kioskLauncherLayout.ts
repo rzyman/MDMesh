@@ -10,7 +10,6 @@ export const PLATE_PAD_Y = 4;
 /** Plate corner radius: the console's small radius. */
 export const PLATE_RADIUS = 10;
 
-const TITLE_SP = 20;
 const LABEL_SP = 14;
 const EXIT_SP = 14;
 /** App labels: two lines at the default font size. */
@@ -57,8 +56,6 @@ export interface LauncherCell {
 
 export interface LauncherLayout {
   window: { w: number; h: number };
-  header: Box & { text: string; size: number };
-  headerPlate: Box;
   columns: number;
   cells: LauncherCell[];
   /** One per cell, same order. */
@@ -71,7 +68,7 @@ export interface LauncherLayout {
    */
   exit: { button: Box; size: number } | null;
   /**
-   * What kioskLegibility protects: the header, each label and the Exit button that are on screen at this scroll,
+   * What kioskLegibility protects: each label and the Exit button that are on screen at this scroll,
    * clipped to the window (the image is under the window only).
    */
   elements: LegibilityElement[];
@@ -114,18 +111,6 @@ export function launcherLayout(
   const columns = Math.max(2, Math.floor(inner / slot));
   const cellW = Math.floor(inner / columns);
   const cellLeft = (col: number) => side + Math.floor((inner - cellW * columns) / 2) + col * cellW;
-  const iconStart = cellLeft(0) + Math.floor((cellW - icon) / 2);
-
-  const headerText = 'MDMesh Kiosk';
-  const header = {
-    x: iconStart,
-    y: 24,
-    w: Math.min(measure(headerText, TITLE_SP, 500), W - 2 * iconStart),
-    h: lineHeight(TITLE_SP),
-    text: headerText,
-    size: TITLE_SP,
-  };
-  const headerPlate = { x: header.x - PLATE_PAD_X, y: header.y - PLATE_PAD_Y, w: header.w + 2 * PLATE_PAD_X, h: header.h + 2 * PLATE_PAD_Y };
 
   // The plate is at most the cell less the gap, and the text box is the plate less its padding.
   const plateMax = cellW - PLATE_GAP;
@@ -136,7 +121,8 @@ export function launcherLayout(
     const lines = cachedLabelLines(measure, LABEL_SP, 400, name, labelW, LABEL_LINES);
     return { name, lines, dir: labelDirection(capLabel(name)), lineWidth: Math.min(labelW, Math.max(0, ...lines.map(measureLabel))) };
   });
-  const gridY = header.y + header.h + 8;
+  // The column's 24 dp top padding, then the grid's own 8 dp. The grid shows no title.
+  const gridY = 24 + 8;
   const cells: LauncherCell[] = [];
   let rowY = gridY;
   for (let r = 0; r * columns < laid.length; r++) {
@@ -189,12 +175,10 @@ export function launcherLayout(
   // (docs/kiosk-background-scrim.md, Drawing). So at the end of the scroll no label or plate is under it.
   const contentHeight = rowY + (exit ? BUTTON_HEIGHT + 2 * BUTTON_INSET + EXIT_MARGIN + EXIT_AIR : GRID_BOTTOM);
   const maxScroll = Math.max(0, contentHeight - H);
-  // Everything scrolls with the grid (the header too); the image, the dim and the Exit button stay.
+  // Everything scrolls with the grid; the image, the dim and the Exit button stay.
   const shift = Math.min(Math.max(0, opts.scrollY ?? 0), maxScroll);
   if (shift > 0) {
     const up = <B extends Box>(b: B): B => ({ ...b, y: b.y - shift });
-    header.y -= shift;
-    Object.assign(headerPlate, up(headerPlate));
     cells.forEach((c) => {
       c.y -= shift;
       c.icon = up(c.icon);
@@ -210,8 +194,6 @@ export function launcherLayout(
     return bottom > top ? { x: b.x, y: top, w: b.w, h: bottom - top } : null;
   };
   const elements: LegibilityElement[] = [];
-  const headerBox = onScreen(headerPlate);
-  if (headerBox) elements.push({ id: 'header', kind: 'text', box: headerBox });
   labelPlates.forEach((p, i) => {
     const box = onScreen(p);
     if (box) elements.push({ id: `label-${i}`, kind: 'text', row: `row-${Math.floor(i / columns)}`, box });
@@ -219,8 +201,6 @@ export function launcherLayout(
   if (exit) elements.push({ id: 'exit', kind: 'control', box: exit.button });
   return {
     window,
-    header,
-    headerPlate,
     columns,
     cells,
     labelPlates,

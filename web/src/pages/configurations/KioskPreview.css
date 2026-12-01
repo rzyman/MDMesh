@@ -209,18 +209,11 @@
 }
 
 .v2 .v2-kbg__plate,
-.v2 .v2-kbg__header,
 .v2 .v2-kbg__icon,
 .v2 .v2-kbg__label,
 .v2 .v2-kbg__exit {
   position: absolute;
   box-sizing: border-box;
-}
-
-.v2 .v2-kbg__header {
-  /* sans-serif-medium, as the agent's header (KioskRenderer: TITLE_SP, medium). */
-  font-weight: var(--weight-medium);
-  white-space: nowrap;
 }
 
 .v2 .v2-kbg__icon {
@@ -241,10 +234,6 @@
   margin-inline: auto;
   border-radius: var(--radius-full);
   background: currentColor;
-}
-
-.v2 .v2-kbg__header .v2-kbg__text-bar {
-  margin-inline: 0;
 }
 
 /* The lines come laid out from kioskLabelLines, cut where the device cuts them: the browser never breaks, hyphenates or
