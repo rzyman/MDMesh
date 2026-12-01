@@ -23,7 +23,10 @@ class KioskAppLoader(private val context: Context) {
     }
     private val labels = LruCache<String, String>(MAX_LABELS)
 
-    /** The installed ones of [packages], in order, without duplicates. Missing or broken packages are skipped. */
+    /**
+     * The installed ones of [packages] the kiosk can open, in order, without duplicates. Missing, broken or
+     * unopenable packages (a helper with no launcher entry) are skipped; they stay allowed in lock task.
+     */
     suspend fun load(packages: List<String>): List<KioskApp> = withContext(Dispatchers.IO) {
         val dpi = context.resources.configuration.densityDpi
         packages.distinct().mapNotNull { loadOne(it, dpi) }
@@ -39,7 +42,9 @@ class KioskAppLoader(private val context: Context) {
     }
 
     private fun loadOne(pkg: String, densityDpi: Int): KioskApp? {
-        val app = runCatching { packageManager.getApplicationInfo(pkg, 0) }.getOrNull() ?: return null
+        val app = runCatching { packageManager.getApplicationInfo(pkg, 0) }.getOrNull()
+            ?.takeIf { KioskLaunch.opensFromKiosk(packageManager, pkg) }
+            ?: return null
         return icon(pkg, densityDpi)?.let { icon ->
             val label = runCatching { packageManager.getApplicationLabel(app).toString() }.getOrDefault(pkg)
             labels.put(pkg, label)
