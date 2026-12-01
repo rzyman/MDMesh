@@ -1,10 +1,30 @@
 package com.mdmesh.agent.ui
 
+import android.app.Application
+import androidx.test.core.app.ApplicationProvider
+import com.mdmesh.agent.installTestPackage
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = Application::class)
 class KioskAppLoaderTest {
+
+    @Test fun `the grid leaves out apps the kiosk can't open and keeps the configured order`() {
+        val app: Application = ApplicationProvider.getApplicationContext()
+        installTestPackage(app, "com.example.music")
+        installTestPackage(app, "com.example.helper", launchable = false)
+        installTestPackage(app, "com.example.camera")
+        val packages = listOf("com.example.music", "com.example.helper", "com.example.missing", "com.example.camera")
+        val shown = runBlocking { KioskAppLoader(app).load(packages) }.map { it.packageName }
+        assertEquals(listOf("com.example.music", "com.example.camera"), shown)
+    }
 
     @Test fun `the icon cache key changes with the app's update and the display density`() {
         val base = KioskAppLoader.iconKey("com.example", updated = 1L, densityDpi = 420)

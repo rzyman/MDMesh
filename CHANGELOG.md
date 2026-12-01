@@ -9,6 +9,10 @@ Unreleased.
 
 ## Unreleased
 
+Fixes
+- The kiosk grid leaves out apps it can't open (helpers with no launcher entry), so no tile does nothing when tapped.
+  They stay allowed, so the apps that use them keep working. The console's kiosk preview still shows them.
+
 ## v0.6.0 — 2026-11-27
 
 Upgrading

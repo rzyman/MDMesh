@@ -6,12 +6,6 @@ import android.app.Dialog
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Intent
-import android.content.pm.ActivityInfo
-import android.content.pm.ApplicationInfo
-import android.content.pm.PackageInfo
-import android.content.pm.ResolveInfo
-import android.graphics.Bitmap
-import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
 import android.os.Looper
 import com.mdmesh.agent.service.BootReceiver
@@ -23,6 +17,7 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import com.mdmesh.agent.KioskLauncherActivity
+import com.mdmesh.agent.installTestPackage
 import com.mdmesh.agent.R
 import com.mdmesh.agent.admin.AdminReceiver
 import com.mdmesh.core.store.AgentDataStores
@@ -78,25 +73,7 @@ abstract class KioskHarness {
         for (pkg in listOf(pinned, other)) install(pkg)
     }
 
-    protected fun install(pkg: String, launchable: Boolean = true) {
-        val pm = shadowOf(app.packageManager)
-        val ai = ApplicationInfo().apply {
-            packageName = pkg
-            nonLocalizedLabel = pkg.substringAfterLast('.')
-            flags = 0
-        }
-        pm.installPackage(PackageInfo().apply { packageName = pkg; applicationInfo = ai })
-        pm.setApplicationIcon(pkg, BitmapDrawable(app.resources, Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)))
-        if (launchable) {
-            val ri = ResolveInfo().apply {
-                activityInfo = ActivityInfo().apply {
-                    packageName = pkg; name = "$pkg.Main"; applicationInfo = ai; exported = true
-                }
-            }
-            val main = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(pkg)
-            pm.addResolveInfoForIntent(main, ri)
-        }
-    }
+    protected fun install(pkg: String, launchable: Boolean = true) = installTestPackage(app, pkg, launchable)
 
     protected fun uninstall(pkg: String) {
         shadowOf(app.packageManager).removePackage(pkg)

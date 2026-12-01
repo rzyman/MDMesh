@@ -26,6 +26,7 @@ import com.mdmesh.agent.ui.ExitPinUiState
 import com.mdmesh.agent.ui.IconSize
 import com.mdmesh.agent.ui.KioskAppLoader
 import com.mdmesh.agent.ui.KioskBackdrop
+import com.mdmesh.agent.ui.KioskLaunch
 import com.mdmesh.agent.ui.KioskExit
 import com.mdmesh.agent.ui.KioskPalette
 import com.mdmesh.agent.ui.KioskRenderer
@@ -273,12 +274,7 @@ class KioskLauncherActivity : ComponentActivity() {
     private fun pinnedLaunchable(p: KioskApplyPayload): Boolean =
         p.pinPackage?.let(::launchIntentFor) != null
 
-    /**
-     * How [pkg] is opened: its launcher entry, else its Leanback (TV) entry. The kiosk configuration names no
-     * explicit activity, so these are all there is to try.
-     */
-    private fun launchIntentFor(pkg: String): Intent? =
-        packageManager.getLaunchIntentForPackage(pkg) ?: packageManager.getLeanbackLaunchIntentForPackage(pkg)
+    private fun launchIntentFor(pkg: String): Intent? = KioskLaunch.launchIntentFor(packageManager, pkg)
 
     private fun applyState(p: KioskApplyPayload?) {
         // Taken first, whatever is shown next: a dialog from before a recreation comes back on this state or never.
