@@ -9,6 +9,11 @@ Unreleased.
 
 ## Unreleased
 
+New
+- The kiosk grid shows each app on a pastel tile with a dark outline and a small heart. Contacts, Phone, Messages,
+  Camera, Gallery (Samsung, Google and AOSP apps) and Spotify get drawn symbols; other apps show their themed-icon symbol
+  (Android 13 and later) or else their icon. Agent only: no setting in the console.
+
 ## v0.6.1 — 2026-12-01
 
 New
