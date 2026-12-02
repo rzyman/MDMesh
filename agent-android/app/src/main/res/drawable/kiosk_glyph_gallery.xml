@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A daisy. Kiosk tile glyph (KioskGlyphs): white with a dark outline, drawn for MDMesh. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <group
+        android:pivotX="24"
+        android:pivotY="24"
+        android:rotation="0">
+        <path
+            android:pathData="M24,6C27,6 29,9.5 29,13.5C29,17.5 27,20 24,20C21,20 19,17.5 19,13.5C19,9.5 21,6 24,6Z"
+            android:fillColor="#FFFFFFFF"
+            android:strokeWidth="2.4"
+            android:strokeColor="#FF3B3442"
+            android:strokeLineJoin="round" />
+    </group>
+    <group
+        android:pivotX="24"
+        android:pivotY="24"
+        android:rotation="45">
+        <path
+            android:pathData="M24,6C27,6 29,9.5 29,13.5C29,17.5 27,20 24,20C21,20 19,17.5 19,13.5C19,9.5 21,6 24,6Z"
+            android:fillColor="#FFFFFFFF"
+            android:strokeWidth="2.4"
+            android:strokeColor="#FF3B3442"
+            android:strokeLineJoin="round" />
+    </group>
+    <group
+        android:pivotX="24"
+        android:pivotY="24"
+        android:rotation="90">
+        <path
+            android:pathData="M24,6C27,6 29,9.5 29,13.5C29,17.5 27,20 24,20C21,20 19,17.5 19,13.5C19,9.5 21,6 24,6Z"
+            android:fillColor="#FFFFFFFF"
+            android:strokeWidth="2.4"
+            android:strokeColor="#FF3B3442"
+            android:strokeLineJoin="round" />
+    </group>
+    <group
+        android:pivotX="24"
+        android:pivotY="24"
+        android:rotation="135">
+        <path
+            android:pathData="M24,6C27,6 29,9.5 29,13.5C29,17.5 27,20 24,20C21,20 19,17.5 19,13.5C19,9.5 21,6 24,6Z"
+            android:fillColor="#FFFFFFFF"
+            android:strokeWidth="2.4"
+            android:strokeColor="#FF3B3442"
+            android:strokeLineJoin="round" />
+    </group>
+    <group
+        android:pivotX="24"
+        android:pivotY="24"
+        android:rotation="180">
+        <path
+            android:pathData="M24,6C27,6 29,9.5 29,13.5C29,17.5 27,20 24,20C21,20 19,17.5 19,13.5C19,9.5 21,6 24,6Z"
+            android:fillColor="#FFFFFFFF"
+            android:strokeWidth="2.4"
+            android:strokeColor="#FF3B3442"
+            android:strokeLineJoin="round" />
+    </group>
+    <group
+        android:pivotX="24"
+        android:pivotY="24"
+        android:rotation="225">
+        <path
+            android:pathData="M24,6C27,6 29,9.5 29,13.5C29,17.5 27,20 24,20C21,20 19,17.5 19,13.5C19,9.5 21,6 24,6Z"
+            android:fillColor="#FFFFFFFF"
+            android:strokeWidth="2.4"
+            android:strokeColor="#FF3B3442"
+            android:strokeLineJoin="round" />
+    </group>
+    <group
+        android:pivotX="24"
+        android:pivotY="24"
+        android:rotation="270">
+        <path
+            android:pathData="M24,6C27,6 29,9.5 29,13.5C29,17.5 27,20 24,20C21,20 19,17.5 19,13.5C19,9.5 21,6 24,6Z"
+            android:fillColor="#FFFFFFFF"
+            android:strokeWidth="2.4"
+            android:strokeColor="#FF3B3442"
+            android:strokeLineJoin="round" />
+    </group>
+    <group
+        android:pivotX="24"
+        android:pivotY="24"
+        android:rotation="315">
+        <path
+            android:pathData="M24,6C27,6 29,9.5 29,13.5C29,17.5 27,20 24,20C21,20 19,17.5 19,13.5C19,9.5 21,6 24,6Z"
+            android:fillColor="#FFFFFFFF"
+            android:strokeWidth="2.4"
+            android:strokeColor="#FF3B3442"
+            android:strokeLineJoin="round" />
+    </group>
+    <path
+        android:pathData="M18.5,24a5.5,5.5 0,1 0,11.0,0a5.5,5.5 0,1 0,-11.0,0Z"
+        android:fillColor="#FFF6C85F"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FF3B3442"
+        android:strokeLineJoin="round" />
+</vector>

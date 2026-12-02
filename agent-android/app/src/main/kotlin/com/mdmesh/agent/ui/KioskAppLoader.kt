@@ -56,7 +56,9 @@ class KioskAppLoader(private val context: Context) {
         val updated = runCatching { packageManager.getPackageInfo(pkg, 0).lastUpdateTime }.getOrDefault(0L)
         val key = iconKey(pkg, updated, densityDpi)
         return icons.get(key)
-            ?: runCatching { packageManager.getApplicationIcon(pkg) }.getOrNull()?.also { icons.put(key, it) }
+            ?: runCatching { packageManager.getApplicationIcon(pkg) }.getOrNull()
+                ?.let { KioskIconTile.of(pkg, it, context.resources) }
+                ?.also { icons.put(key, it) }
     }
 
     private fun memoryClassMb(): Int =
@@ -72,7 +74,8 @@ class KioskAppLoader(private val context: Context) {
         /** A package change matters to [screen] only when it is the grid and shows [pkg]. */
         fun affects(screen: KioskScreen, pkg: String): Boolean = screen is KioskScreen.Grid && pkg in screen.packages
 
-        private fun bytesOf(d: Drawable): Int {
+        private fun bytesOf(tiled: Drawable): Int {
+            val d = (tiled as? KioskIconTile)?.content ?: tiled
             val bitmap = (d as? BitmapDrawable)?.bitmap
             val bytes = bitmap?.allocationByteCount
                 ?: (d.intrinsicWidth.coerceAtLeast(1) * d.intrinsicHeight.coerceAtLeast(1) * ARGB_BYTES)

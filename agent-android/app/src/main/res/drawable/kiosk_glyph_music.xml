@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two beamed notes. Kiosk tile glyph (KioskGlyphs): white with a dark outline, drawn for MDMesh. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:pathData="M18,36L18,13L38,8L38,32L35,32L35,14.5L21,18L21,36Z"
+        android:fillColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FF3B3442"
+        android:strokeLineJoin="round" />
+    <group
+        android:pivotX="15.5"
+        android:pivotY="36"
+        android:rotation="-20">
+        <path
+            android:pathData="M10,36a5.5,4 0,1 0,11,0a5.5,4 0,1 0,-11,0Z"
+            android:fillColor="#FFFFFFFF"
+            android:strokeWidth="2.4"
+            android:strokeColor="#FF3B3442"
+            android:strokeLineJoin="round" />
+    </group>
+    <group
+        android:pivotX="32.5"
+        android:pivotY="32"
+        android:rotation="-20">
+        <path
+            android:pathData="M27,32a5.5,4 0,1 0,11,0a5.5,4 0,1 0,-11,0Z"
+            android:fillColor="#FFFFFFFF"
+            android:strokeWidth="2.4"
+            android:strokeColor="#FF3B3442"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

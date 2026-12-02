@@ -26,6 +26,13 @@ class KioskAppLoaderTest {
         assertEquals(listOf("com.example.music", "com.example.camera"), shown)
     }
 
+    @Test fun `the grid shows each app's icon on a tile`() {
+        val app: Application = ApplicationProvider.getApplicationContext()
+        installTestPackage(app, "com.example.music")
+        val loaded = runBlocking { KioskAppLoader(app).load(listOf("com.example.music")) }.single()
+        assertTrue(loaded.icon is KioskIconTile)
+    }
+
     @Test fun `the icon cache key changes with the app's update and the display density`() {
         val base = KioskAppLoader.iconKey("com.example", updated = 1L, densityDpi = 420)
         assertNotEquals(base, KioskAppLoader.iconKey("com.example", updated = 2L, densityDpi = 420))

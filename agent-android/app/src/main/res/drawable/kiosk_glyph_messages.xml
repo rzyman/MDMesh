@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A speech bubble. Kiosk tile glyph (KioskGlyphs): white with a dark outline, drawn for MDMesh. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:pathData="M24,9C33.4,9 41,15 41,22.5C41,30 33.4,36 24,36C22,36 20.2,35.7 18.5,35.2L10,39L12.3,32C9,29.6 7,26.2 7,22.5C7,15 14.6,9 24,9Z"
+        android:fillColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FF3B3442"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M14.8,22.5a2.2,2.2 0,1 0,4.4,0a2.2,2.2 0,1 0,-4.4,0Z"
+        android:fillColor="#FF3B3442" />
+    <path
+        android:pathData="M21.8,22.5a2.2,2.2 0,1 0,4.4,0a2.2,2.2 0,1 0,-4.4,0Z"
+        android:fillColor="#FF3B3442" />
+    <path
+        android:pathData="M28.8,22.5a2.2,2.2 0,1 0,4.4,0a2.2,2.2 0,1 0,-4.4,0Z"
+        android:fillColor="#FF3B3442" />
+</vector>
