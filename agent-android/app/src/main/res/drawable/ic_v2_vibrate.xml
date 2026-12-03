@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kiosk ringer: vibrate only. A phone with shake marks. White, tinted where it is used. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="18"
+    android:viewportHeight="18">
+    <path
+        android:pathData="M6.5,2.5h5a1,1 0,0 1,1 1v11a1,1 0,0 1,-1 1h-5a1,1 0,0 1,-1 -1v-11a1,1 0,0 1,1 -1zM3,6.5v5M1,8v2M15,6.5v5M17,8v2"
+        android:strokeWidth="1.6"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

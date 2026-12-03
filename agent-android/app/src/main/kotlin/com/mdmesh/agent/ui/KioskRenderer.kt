@@ -6,6 +6,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import androidx.activity.ComponentActivity
@@ -28,6 +29,7 @@ class KioskRenderer(private val activity: ComponentActivity, private val actions
         fun openApp(packageName: String)
         fun openAgain()
         fun requestExit()
+        fun toggleRinger()
     }
 
     private val root = FrameLayout(activity).apply {
@@ -51,7 +53,27 @@ class KioskRenderer(private val activity: ComponentActivity, private val actions
         }
     private var grid: GridViews? = null
 
-    private class GridViews(val views: KioskViews, val cells: AppGridLayout, val empty: View, val column: View)
+    private class GridViews(
+        val views: KioskViews,
+        val cells: AppGridLayout,
+        val empty: View,
+        val column: View,
+        val ringer: ImageView?,
+    )
+
+    /** The ringer mode the grid's switch shows; null: no switch (the kiosk locks the volume). */
+    var ringer: RingerMode? = null
+        set(next) {
+            if (next == field) return
+            field = next
+            val g = grid
+            val button = g?.ringer
+            when {
+                button != null && next != null -> g.views.bindRinger(button, next)
+                // The switch comes or goes: the grid is drawn again with or without it.
+                g != null -> screen?.let(::build)
+            }
+        }
 
     /** The window's navigation-bar insets, from the last insets dispatch (Android 15+; none before). */
     private var navBar: Insets = Insets.NONE
@@ -155,7 +177,15 @@ class KioskRenderer(private val activity: ComponentActivity, private val actions
             addView(v.inGutter(empty, v.dp(SPACE_16)))
             addView(cells)
         }
-        grid = GridViews(v, cells, empty, column).also { showApps(it, s.apps) }
+        // Top start: the gesture exit's hidden target is in the top end corner.
+        val switch = ringer?.let { mode ->
+            v.ringerButton().apply {
+                v.bindRinger(this, mode)
+                setOnClickListener { actions.toggleRinger() }
+                column.addView(this, 0)
+            }
+        }
+        grid = GridViews(v, cells, empty, column, switch).also { showApps(it, s.apps) }
         return ScrollView(activity).apply {
             layoutParams = ViewGroup.LayoutParams(MATCH, MATCH)
             addView(column)
@@ -334,6 +364,8 @@ private class GridColumn(context: Context) : LinearLayout(context) {
                 (child.layoutParams as MarginLayoutParams).apply {
                     marginStart = start - inset
                     marginEnd = start - inset
+                    // Applied in this measure, not only after the next direction resolution.
+                    resolveLayoutDirection(layoutDirection)
                 }
             }
         }

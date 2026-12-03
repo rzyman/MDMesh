@@ -9,6 +9,10 @@ Unreleased.
 
 ## Unreleased
 
+New
+- The kiosk grid has a ringer switch in its top corner: each tap moves the phone from sound to vibrate to silent and
+  back. Hidden while **Lock volume buttons (kiosk)** is on. Agent only: no setting in the console.
+
 ## v0.6.3 — 2026-12-03
 
 New

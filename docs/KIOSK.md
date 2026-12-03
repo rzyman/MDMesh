@@ -70,6 +70,11 @@ Each app in the grid sits on a pastel tile with a dark outline and a small heart
 Gallery, Spotify, WhatsApp, Mail, Clock, Calendar and Calculator have drawn symbols; other apps show their themed-icon
 symbol on Android 13 and later, or else their icon, smaller. The tiles have no setting.
 
+A ringer switch sits above the grid's first app. Each tap moves the phone's ringer from sound to vibrate to silent
+and back, and the switch follows changes made with the volume keys. Silent needs Do Not Disturb access, which Android
+gives the agent as Device Owner; a device that refuses it skips silent. The switch is hidden while **Lock volume buttons
+(kiosk)** is on, because the device is muted then. It has no setting.
+
 **Background image** (agent 0.5.0 or later) puts a PNG, JPEG or WebP photo behind the launcher, with **Fill** or **Fit**
 placement. It can be up to 10 MB and 16 megapixels. Devices download it over HTTPS only and keep the background color
 if anything goes wrong.
