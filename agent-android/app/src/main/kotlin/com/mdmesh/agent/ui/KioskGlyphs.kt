@@ -5,8 +5,8 @@ import com.mdmesh.agent.R
 
 /**
  * The kiosk tile's own drawn glyphs ([KioskIconTile]) for the everyday apps, by package: Samsung's, Google's and
- * AOSP's, and Spotify. The only place that knows which apps have one; other apps get their themed-icon symbol or
- * their icon.
+ * AOSP's, Spotify and WhatsApp. The only place that knows which apps have one; other apps get their themed-icon
+ * symbol or their icon.
  */
 object KioskGlyphs {
 
@@ -19,6 +19,11 @@ object KioskGlyphs {
     private val camera = Glyph(R.drawable.kiosk_glyph_camera, KioskIconTile.Tint.LILAC)
     private val gallery = Glyph(R.drawable.kiosk_glyph_gallery, KioskIconTile.Tint.SKY)
     private val music = Glyph(R.drawable.kiosk_glyph_music, KioskIconTile.Tint.MINT)
+    private val chatCall = Glyph(R.drawable.kiosk_glyph_chat_call, KioskIconTile.Tint.MINT)
+    private val mail = Glyph(R.drawable.kiosk_glyph_mail, KioskIconTile.Tint.SKY)
+    private val clock = Glyph(R.drawable.kiosk_glyph_clock, KioskIconTile.Tint.LILAC)
+    private val calendar = Glyph(R.drawable.kiosk_glyph_calendar, KioskIconTile.Tint.PINK)
+    private val calculator = Glyph(R.drawable.kiosk_glyph_calculator, KioskIconTile.Tint.PEACH)
 
     val byPackage: Map<String, Glyph> = mapOf(
         "com.samsung.android.app.contacts" to contacts,
@@ -37,5 +42,18 @@ object KioskGlyphs {
         "com.google.android.apps.photos" to gallery,
         "com.android.gallery3d" to gallery,
         "com.spotify.music" to music,
+        "com.whatsapp" to chatCall,
+        "com.samsung.android.email.provider" to mail,
+        "com.google.android.gm" to mail,
+        "com.android.email" to mail,
+        "com.sec.android.app.clockpackage" to clock,
+        "com.google.android.deskclock" to clock,
+        "com.android.deskclock" to clock,
+        "com.samsung.android.calendar" to calendar,
+        "com.google.android.calendar" to calendar,
+        "com.android.calendar" to calendar,
+        "com.sec.android.app.popupcalculator" to calculator,
+        "com.google.android.calculator" to calculator,
+        "com.android.calculator2" to calculator,
     )
 }
