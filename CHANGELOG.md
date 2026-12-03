@@ -9,6 +9,8 @@ Unreleased.
 
 ## Unreleased
 
+## v0.6.3 — 2026-12-03
+
 New
 - The kiosk grid has drawn symbols for WhatsApp, Mail (Samsung Email, Gmail), Clock, Calendar and Calculator
   (Samsung, Google and AOSP apps).
