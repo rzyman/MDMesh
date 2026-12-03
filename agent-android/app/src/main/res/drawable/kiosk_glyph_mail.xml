@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An envelope. Kiosk tile glyph (KioskGlyphs): white with a dark outline, drawn for MDMesh. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:pathData="M10,13L38,13C39.7,13 41,14.3 41,16L41,33C41,34.7 39.7,36 38,36L10,36C8.3,36 7,34.7 7,33L7,16C7,14.3 8.3,13 10,13Z"
+        android:fillColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FF3B3442"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M8.5,15.5L24,27L39.5,15.5"
+        android:fillColor="#00000000"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FF3B3442"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -67,8 +67,8 @@ is always solid. If the text color has less than 4.5:1 contrast with the backgro
 use a readable color instead.
 
 Each app in the grid sits on a pastel tile with a dark outline and a small heart. Contacts, Phone, Messages, Camera,
-Gallery and Spotify have drawn symbols; other apps show their themed-icon symbol on Android 13 and later, or else their icon,
-smaller. The tiles have no setting.
+Gallery, Spotify, WhatsApp, Mail, Clock, Calendar and Calculator have drawn symbols; other apps show their themed-icon
+symbol on Android 13 and later, or else their icon, smaller. The tiles have no setting.
 
 **Background image** (agent 0.5.0 or later) puts a PNG, JPEG or WebP photo behind the launcher, with **Fill** or **Fit**
 placement. It can be up to 10 MB and 16 megapixels. Devices download it over HTTPS only and keep the background color

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A calculator. Kiosk tile glyph (KioskGlyphs): white with a dark outline, drawn for MDMesh. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:pathData="M14,7L34,7C35.7,7 37,8.3 37,10L37,38C37,39.7 35.7,41 34,41L14,41C12.3,41 11,39.7 11,38L11,10C11,8.3 12.3,7 14,7Z"
+        android:fillColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FF3B3442"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M16,11.5L32,11.5L32,18.5L16,18.5Z"
+        android:fillColor="#FFF2C7DC"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FF3B3442"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M15.6,24.5a1.9,1.9 0,1 0,3.8,0a1.9,1.9 0,1 0,-3.8,0Z"
+        android:fillColor="#FF3B3442" />
+    <path
+        android:pathData="M22.1,24.5a1.9,1.9 0,1 0,3.8,0a1.9,1.9 0,1 0,-3.8,0Z"
+        android:fillColor="#FF3B3442" />
+    <path
+        android:pathData="M28.6,24.5a1.9,1.9 0,1 0,3.8,0a1.9,1.9 0,1 0,-3.8,0Z"
+        android:fillColor="#FF3B3442" />
+    <path
+        android:pathData="M15.6,30.5a1.9,1.9 0,1 0,3.8,0a1.9,1.9 0,1 0,-3.8,0Z"
+        android:fillColor="#FF3B3442" />
+    <path
+        android:pathData="M22.1,30.5a1.9,1.9 0,1 0,3.8,0a1.9,1.9 0,1 0,-3.8,0Z"
+        android:fillColor="#FF3B3442" />
+    <path
+        android:pathData="M28.6,30.5a1.9,1.9 0,1 0,3.8,0a1.9,1.9 0,1 0,-3.8,0Z"
+        android:fillColor="#FF3B3442" />
+    <path
+        android:pathData="M15.6,36a1.9,1.9 0,1 0,3.8,0a1.9,1.9 0,1 0,-3.8,0Z"
+        android:fillColor="#FF3B3442" />
+    <path
+        android:pathData="M22.1,36a1.9,1.9 0,1 0,3.8,0a1.9,1.9 0,1 0,-3.8,0Z"
+        android:fillColor="#FF3B3442" />
+    <path
+        android:pathData="M28.6,36a1.9,1.9 0,1 0,3.8,0a1.9,1.9 0,1 0,-3.8,0Z"
+        android:fillColor="#FF3B3442" />
+</vector>

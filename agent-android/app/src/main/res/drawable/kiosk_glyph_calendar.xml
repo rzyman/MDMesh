@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A calendar page. Kiosk tile glyph (KioskGlyphs): white with a dark outline, drawn for MDMesh. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:pathData="M11,11L37,11C38.7,11 40,12.3 40,14L40,37C40,38.7 38.7,40 37,40L11,40C9.3,40 8,38.7 8,37L8,14C8,12.3 9.3,11 11,11Z"
+        android:fillColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FF3B3442"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M11,11L37,11C38.7,11 40,12.3 40,14L40,19L8,19L8,14C8,12.3 9.3,11 11,11Z"
+        android:fillColor="#FFF2C7DC"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FF3B3442"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M17,7.5L17,14M31,7.5L31,14"
+        android:fillColor="#00000000"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FF3B3442"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M14.1,25.5a1.9,1.9 0,1 0,3.8,0a1.9,1.9 0,1 0,-3.8,0Z"
+        android:fillColor="#FF3B3442" />
+    <path
+        android:pathData="M22.1,25.5a1.9,1.9 0,1 0,3.8,0a1.9,1.9 0,1 0,-3.8,0Z"
+        android:fillColor="#FF3B3442" />
+    <path
+        android:pathData="M30.1,25.5a1.9,1.9 0,1 0,3.8,0a1.9,1.9 0,1 0,-3.8,0Z"
+        android:fillColor="#FF3B3442" />
+    <path
+        android:pathData="M14.1,32.5a1.9,1.9 0,1 0,3.8,0a1.9,1.9 0,1 0,-3.8,0Z"
+        android:fillColor="#FF3B3442" />
+    <path
+        android:pathData="M22.1,32.5a1.9,1.9 0,1 0,3.8,0a1.9,1.9 0,1 0,-3.8,0Z"
+        android:fillColor="#FF3B3442" />
+    <path
+        android:pathData="M30.1,32.5a1.9,1.9 0,1 0,3.8,0a1.9,1.9 0,1 0,-3.8,0Z"
+        android:fillColor="#FF3B3442" />
+</vector>

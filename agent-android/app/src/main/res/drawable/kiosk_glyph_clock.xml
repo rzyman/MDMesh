@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An alarm clock. Kiosk tile glyph (KioskGlyphs): white with a dark outline, drawn for MDMesh. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:pathData="M8,17.5A6,6 0,0 1,17.5 9Z"
+        android:fillColor="#FFF2C7DC"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FF3B3442"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M40,17.5A6,6 0,0 0,30.5 9Z"
+        android:fillColor="#FFF2C7DC"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FF3B3442"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M15.5,36.5L12,41M32.5,36.5L36,41"
+        android:fillColor="#00000000"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FF3B3442"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M11,26a13,13 0,1 0,26,0a13,13 0,1 0,-26,0Z"
+        android:fillColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FF3B3442"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M24,26L24,18.5M24,26L29.5,29"
+        android:fillColor="#00000000"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FF3B3442"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M22.2,26a1.8,1.8 0,1 0,3.6,0a1.8,1.8 0,1 0,-3.6,0Z"
+        android:fillColor="#FF3B3442" />
+</vector>
