@@ -256,6 +256,50 @@ fun KioskViews.outlinedButton(label: String): Button = button(
     },
 )
 
+/**
+ * The grid's ringer switch: a round icon button like the Exit kiosk one (background fill, 1dp edge in the text
+ * colour), 40dp visible in a 48dp target. [bindRinger] sets its mode.
+ */
+fun KioskViews.ringerButton(): ImageView = ImageView(context).apply {
+    val circle = GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        setColor(palette.background)
+        setStroke(dp(1), palette.buttonFill)
+    }
+    val ring = GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        setStroke(dp(2), palette.focus)
+    }
+    val focus = StateListDrawable().apply { addState(intArrayOf(android.R.attr.state_focused), ring) }
+    background = InsetDrawable(
+        LayerDrawable(arrayOf(RippleDrawable(ColorStateList.valueOf(palette.ripple), circle, null), focus)),
+        dp(RINGER_INSET_DP),
+    )
+    imageTintList = ColorStateList.valueOf(palette.buttonFill)
+    scaleType = ImageView.ScaleType.CENTER_INSIDE
+    val pad = dp(RINGER_PAD_DP)
+    setPadding(pad, pad, pad, pad)
+    isFocusable = true
+    tag = TextPlates.CONTROL // the dim brings it to 3:1 over the image
+    layoutParams = LinearLayout.LayoutParams(dp(RINGER_TARGET_DP), dp(RINGER_TARGET_DP))
+    ViewCompat.setAccessibilityDelegate(this, object : AccessibilityDelegateCompat() {
+        override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+            super.onInitializeAccessibilityNodeInfo(host, info)
+            info.className = Button::class.java.name
+        }
+    })
+}
+
+/** Shows [mode] on a [ringerButton]: its icon, and what TalkBack reads. */
+fun KioskViews.bindRinger(button: ImageView, mode: RingerMode) {
+    button.setImageDrawable(AppCompatResources.getDrawable(context, mode.icon))
+    button.contentDescription = context.getString(mode.label)
+}
+
+private const val RINGER_TARGET_DP = 48
+private const val RINGER_INSET_DP = 4
+private const val RINGER_PAD_DP = 12
+
 /** A full-width centred line of text, [topDp] below the view before it. */
 fun KioskViews.centredLine(s: String, sizeSp: Float, color: Int, topDp: Int, medium: Boolean = false): TextView =
     text(s, sizeSp, color, medium).apply {

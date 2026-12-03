@@ -66,6 +66,9 @@
 
     <!-- Kiosk exit -->
     <string name="kiosk_exit_button">Exit kiosk</string>
+    <string name="kiosk_ringer_sound">Ringer: sound on. Tap for vibrate.</string>
+    <string name="kiosk_ringer_vibrate">Ringer: vibrate. Tap for silent.</string>
+    <string name="kiosk_ringer_silent">Ringer: silent. Tap for sound.</string>
     <string name="kiosk_exit_title">Exit kiosk</string>
     <string name="kiosk_exit_message">Enter the exit PIN to leave the kiosk.</string>
     <string name="kiosk_exit_pin_hint">Exit PIN</string>

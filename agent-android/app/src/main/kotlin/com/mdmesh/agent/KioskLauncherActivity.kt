@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -120,6 +121,14 @@ class KioskLauncherActivity : ComponentActivity() {
     /** Acts once per return to the front, whichever of onResume and the kiosk delivery comes first. */
     private val resumeGate = HomeResumeGate()
 
+    /** The grid's ringer switch sets the phone's ringer. */
+    private val ringer by lazy { KioskRinger(this) }
+
+    /** The ringer changed elsewhere (volume keys, a call): the switch follows (registered while started). */
+    private val ringerChanges = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) = showRinger()
+    }
+
     /** The display density the grid's icons were loaded for. */
     private var densityDpi = 0
 
@@ -211,14 +220,10 @@ class KioskLauncherActivity : ComponentActivity() {
             addAction(Intent.ACTION_PACKAGE_CHANGED)
             addDataScheme("package")
         }
-        // Package broadcasts are protected (only the system sends them). Not exported on 33+, where a flag is
-        // required; before 33 a plain registration, rather than ContextCompat's permission-guarded one.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(packageChanges, filter, Context.RECEIVER_NOT_EXPORTED)
-        } else {
-            @Suppress("UnspecifiedRegisterReceiverFlag")
-            registerReceiver(packageChanges, filter)
-        }
+        registerSystemReceiver(packageChanges, filter)
+        registerSystemReceiver(ringerChanges, IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION))
+        // It may have changed while the launcher was stopped.
+        showRinger()
     }
 
     /**
@@ -228,7 +233,21 @@ class KioskLauncherActivity : ComponentActivity() {
     override fun onStop() {
         if (!isChangingConfigurations) dialogs.dismiss(KioskExitDialogs.PIN)
         unregisterReceiver(packageChanges)
+        unregisterReceiver(ringerChanges)
         super.onStop()
+    }
+
+    /**
+     * For protected broadcasts (only the system sends them). Not exported on 33+, where a flag is required; before 33
+     * a plain registration, rather than ContextCompat's permission-guarded one.
+     */
+    private fun registerSystemReceiver(receiver: BroadcastReceiver, filter: IntentFilter) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("UnspecifiedRegisterReceiverFlag")
+            registerReceiver(receiver, filter)
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -281,6 +300,7 @@ class KioskLauncherActivity : ComponentActivity() {
         val restored = dialogs.takeRestored()
         val previous = active
         active = p
+        showRinger()
         // On every kiosk state (each HomeResumeGate step, so a failed image is retried when HOME comes back): the
         // image only repaints the backdrop, it never reopens the pinned app or clears a hold.
         showBackdrop(p)
@@ -435,6 +455,16 @@ class KioskLauncherActivity : ComponentActivity() {
         override fun requestExit() {
             active?.let(::promptExit)
         }
+
+        override fun toggleRinger() {
+            ringer.advance()
+            showRinger()
+        }
+    }
+
+    /** The grid's ringer switch, with the ringer's mode now; none while the kiosk locks the volume (it is muted). */
+    private fun showRinger() {
+        renderer.ringer = active?.takeIf { it.features.lockVolume != true }?.let { ringer.current() }
     }
 
     /** Which boot this is: a saved crash-loop hold belongs to the boot it started in. */
