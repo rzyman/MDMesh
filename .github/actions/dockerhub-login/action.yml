@@ -1,0 +1,20 @@
+name: dockerhub-login
+description: >-
+  Log in to Docker Hub when the repository has the DOCKERHUB_USERNAME and DOCKERHUB_TOKEN secrets, so the job's pulls
+  count against that account instead of the runner address's anonymous limit (429 Too Many Requests). Without them
+  (a fork, a fork's pull request) it does nothing and pulls stay anonymous.
+inputs:
+  username:
+    description: secrets.DOCKERHUB_USERNAME
+    default: ""
+  token:
+    description: secrets.DOCKERHUB_TOKEN (a read-only personal access token is enough)
+    default: ""
+runs:
+  using: composite
+  steps:
+    - if: inputs.username != '' && inputs.token != ''
+      uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+      with:
+        username: ${{ inputs.username }}
+        password: ${{ inputs.token }}
