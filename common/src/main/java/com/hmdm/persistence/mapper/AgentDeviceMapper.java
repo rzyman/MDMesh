@@ -4,13 +4,17 @@
 
 package com.hmdm.persistence.mapper;
 
+import com.hmdm.persistence.domain.DeviceAppUsage;
 import com.hmdm.persistence.domain.DeviceLocation;
 import com.hmdm.persistence.domain.DeviceSyncRow;
+import com.hmdm.rest.json.agent.AppUsageView;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -164,6 +168,31 @@ public interface AgentDeviceMapper {
             "ORDER BY capturedAt DESC LIMIT #{limit}"})
     List<DeviceLocation> listLocations(@Param("deviceNumber") String deviceNumber,
                                        @Param("since") long since, @Param("limit") int limit);
+
+    // --- Foreground time per app and day (device_app_usage) ---
+
+    /**
+     * One multi-row upsert; a row already there keeps the larger time. {@code rows} must not be empty, nor name a
+     * (day, package) twice: PostgreSQL refuses one statement updating a row twice.
+     */
+    @Insert({"<script>INSERT INTO device_app_usage (deviceNumber, day, packageName, foregroundSeconds) VALUES "
+            + "<foreach collection='rows' item='r' separator=','>"
+            + "(#{deviceNumber}, #{r.day}, #{r.packageName}, #{r.foregroundSeconds})</foreach> "
+            + "ON CONFLICT (deviceNumber, day, packageName) DO UPDATE "
+            + "SET foregroundSeconds = GREATEST(device_app_usage.foregroundSeconds, EXCLUDED.foregroundSeconds)"
+            + "</script>"})
+    void upsertAppUsage(@Param("deviceNumber") String deviceNumber, @Param("rows") List<DeviceAppUsage> rows);
+
+    @Delete({"DELETE FROM device_app_usage WHERE day < #{oldestKept}"})
+    int deleteAppUsageBefore(@Param("oldestKept") LocalDate oldestKept);
+
+    @Select({"SELECT max(day) FROM device_app_usage WHERE deviceNumber = #{deviceNumber}"})
+    LocalDate lastAppUsageDay(@Param("deviceNumber") String deviceNumber);
+
+    @Select({"SELECT packageName, SUM(foregroundSeconds) AS foregroundSeconds FROM device_app_usage "
+            + "WHERE deviceNumber = #{deviceNumber} AND day >= #{from} "
+            + "GROUP BY packageName ORDER BY foregroundSeconds DESC, packageName"})
+    List<AppUsageView.App> appUsageSince(@Param("deviceNumber") String deviceNumber, @Param("from") LocalDate from);
 
     @Select({"SELECT number FROM devices WHERE configurationId = #{configurationId}"})
     List<String> listDeviceNumbersByConfigurationId(@Param("configurationId") int configurationId);

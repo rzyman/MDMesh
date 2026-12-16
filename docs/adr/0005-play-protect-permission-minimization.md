@@ -9,6 +9,9 @@ a sideloaded Device Owner agent, not a Play app, so these are deliberate:
 - `READ_PHONE_STATE` (and `READ_PHONE_NUMBERS`): telemetry. As Device Owner the agent can read the IMEI and serial
   number (and the phone numbers), which it reports for the device page. They are never used as identity, which stays
   server-issued (ADR 0003).
+- `PACKAGE_USAGE_STATS` (2026-12-16): app usage time for the kiosk's list and the console. It is a special access,
+  so declaring it grants nothing: the user turns on Usage access in Settings, or an admin runs `appops` over adb, and
+  without it the agent reports no usage. The agent doesn't grant it to itself.
 - `:remote` is always bundled into `:app`, so its accessibility service is in every APK; it ships
   `android:enabled="false"` and is turned on only for an authorised control session.
 

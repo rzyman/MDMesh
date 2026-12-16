@@ -62,7 +62,8 @@ advertises `tier: "none"` until the `:remote` module is implemented, so no `remo
 
 ### device
 Device actions (`DeviceAction.ADVERTISED_KEYS`). For each, the command type and the token are the same
-string, except `configApply` and `kioskClearPinLockout`.
+string, except `configApply` and `kioskClearPinLockout`. `appUsage` gates no command: it says what the check-in
+reports.
 
 | key | token | command |
 |-----|-------|---------|
@@ -79,6 +80,7 @@ string, except `configApply` and `kioskClearPinLockout`.
 | `configApply` | `device.configApply` | `config.apply` |
 | `locationOff` | `device.locationOff` | `device.locationMode` with `mode: "off"` (1.4: the agent honours `off`; older agents read it as passive) |
 | `kioskClearPinLockout` | `device.kioskClearPinLockout` | `kiosk.clearPinLockout` (1.11, agent 0.5.0) |
+| `appUsage` | `device.appUsage` | none (1.13): the agent can read the phone's usage data, so its check-ins carry `appUsage`. Absent while the phone hasn't granted the agent usage access. |
 
 ## Command types
 

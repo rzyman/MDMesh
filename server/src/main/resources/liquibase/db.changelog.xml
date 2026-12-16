@@ -3340,4 +3340,24 @@
         <rollback>ALTER TABLE device_state DROP COLUMN reportedImeis;</rollback>
     </changeSet>
 
+    <changeSet id="26.12.16-device_app_usage" author="rzyman" context="common">
+        <comment>Table,new: device_app_usage, each app's foreground time per day of the device's own calendar, as the
+            agent reports it on check-in (protocol 1.13). One row per device, day and app; a later report of the same
+            day keeps the larger time. Kept 90 days: a daily task deletes older days. References devices(number) like
+            the other agent history tables, so deleting a device deletes its times.</comment>
+        <sql>
+            CREATE TABLE device_app_usage (
+                deviceNumber      VARCHAR(255) NOT NULL REFERENCES devices (number) ON UPDATE CASCADE ON DELETE CASCADE,
+                day               DATE         NOT NULL,
+                packageName       VARCHAR(255) NOT NULL,
+                foregroundSeconds INT          NOT NULL,
+                PRIMARY KEY (deviceNumber, day, packageName)
+            );
+            CREATE INDEX device_app_usage_day_idx ON device_app_usage (day);
+        </sql>
+        <rollback>
+            DROP TABLE device_app_usage;
+        </rollback>
+    </changeSet>
+
 </databaseChangeLog>

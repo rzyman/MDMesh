@@ -8,6 +8,7 @@ import com.hmdm.persistence.CommonDAO;
 import com.hmdm.persistence.UnsecureDAO;
 import com.hmdm.persistence.domain.User;
 import com.hmdm.service.RsaKeyService;
+import com.hmdm.task.AppUsageRetentionTask;
 import com.hmdm.task.CustomerStatusTask;
 import com.hmdm.task.DefaultAdminPasswordCheck;
 import com.hmdm.task.ExtraCustomersCheck;
@@ -42,6 +43,7 @@ public class StartupTaskModule {
     private boolean transmitPassword;
     private RsaKeyService rsaKeyService;
     private ExtraCustomersCheck extraCustomersCheck;
+    private AppUsageRetentionTask appUsageRetentionTask;
 
     private static final Logger logger = LoggerFactory.getLogger(EventService.class);
 
@@ -55,6 +57,7 @@ public class StartupTaskModule {
                              FileMigrateTask fileMigrateTask,
                              RsaKeyService rsaKeyService,
                              ExtraCustomersCheck extraCustomersCheck,
+                             AppUsageRetentionTask appUsageRetentionTask,
                              @Named("device.fast.search.chars") int deviceFastSearchChars,
                              @Named("sql.init.script.path") String sqlInitScriptPath,
                              @Named("customer.auto.status") boolean customerAutoStatus,
@@ -71,6 +74,7 @@ public class StartupTaskModule {
         this.transmitPassword = transmitPassword;
         this.rsaKeyService = rsaKeyService;
         this.extraCustomersCheck = extraCustomersCheck;
+        this.appUsageRetentionTask = appUsageRetentionTask;
     }
 
     public void init() {
@@ -87,6 +91,7 @@ public class StartupTaskModule {
         }
         // Shift a task to 5 min so they won't execute at the same time
         taskRunner.submitRepeatableTask(fileCheckTask, 5, 60, TimeUnit.MINUTES);
+        taskRunner.submitRepeatableTask(appUsageRetentionTask, 10, 24 * 60, TimeUnit.MINUTES);
         if (transmitPassword) {
             taskRunner.submitTask(new GenerateRsaKeysTask());
         }

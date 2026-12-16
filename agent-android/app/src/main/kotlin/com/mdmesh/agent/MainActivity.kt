@@ -2,6 +2,8 @@ package com.mdmesh.agent
 
 import android.content.Intent
 import android.os.Bundle
+import android.provider.Settings
+import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
@@ -13,6 +15,7 @@ import com.mdmesh.agent.ui.DialogSlot
 import com.mdmesh.agent.ui.MdmDialog
 import com.mdmesh.agent.ui.StatusScreen
 import com.mdmesh.core.action.NotificationPermissionAccess
+import com.mdmesh.core.usage.AppUsageSource
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -30,6 +33,7 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
 
     @Inject lateinit var notificationPermission: NotificationPermissionAccess
+    @Inject lateinit var appUsage: AppUsageSource
 
     private val model: StatusViewModel by viewModels()
     /** The Return to kiosk confirmation; reopened after a rotation. */
@@ -69,6 +73,16 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         model.refresh()
+        offerUsageAccessWhileMissing()
+    }
+
+    /** Asked on every return: the person may have just turned usage access on, or off, in Settings. */
+    private fun offerUsageAccessWhileMissing() {
+        val card = findViewById<View>(R.id.status_usage_card)
+        card.visibility = if (appUsage.usageAccessGranted()) View.GONE else View.VISIBLE
+        card.findViewById<View>(R.id.status_usage_grant).setOnClickListener {
+            runCatching { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+        }
     }
 
     override fun onStop() {

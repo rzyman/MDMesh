@@ -30,6 +30,7 @@ class KioskRenderer(private val activity: ComponentActivity, private val actions
         fun openAgain()
         fun requestExit()
         fun toggleRinger()
+        fun openAppUsage()
     }
 
     private val root = FrameLayout(activity).apply {
@@ -73,6 +74,15 @@ class KioskRenderer(private val activity: ComponentActivity, private val actions
                 // The switch comes or goes: the grid is drawn again with or without it.
                 g != null -> screen?.let(::build)
             }
+        }
+
+    /** The grid shows the App usage button: the phone gives the agent usage access. */
+    var appUsageShown: Boolean = false
+        set(next) {
+            if (next == field) return
+            field = next
+            // The button comes or goes: the grid is drawn again with or without it.
+            if (grid != null) screen?.let(::build)
         }
 
     /** The window's navigation-bar insets, from the last insets dispatch (Android 15+; none before). */
@@ -177,14 +187,22 @@ class KioskRenderer(private val activity: ComponentActivity, private val actions
             addView(v.inGutter(empty, v.dp(SPACE_16)))
             addView(cells)
         }
-        // Top start: the gesture exit's hidden target is in the top end corner.
+        // Top start, in one row: the gesture exit's hidden target is in the top end corner.
+        val controls = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(WRAP, WRAP)
+        }
         val switch = ringer?.let { mode ->
-            v.ringerButton().apply {
+            v.roundIconButton().apply {
                 v.bindRinger(this, mode)
                 setOnClickListener { actions.toggleRinger() }
-                column.addView(this, 0)
+                controls.addView(this)
             }
         }
+        if (appUsageShown) {
+            controls.addView(v.appUsageButton().apply { setOnClickListener { actions.openAppUsage() } })
+        }
+        if (controls.childCount > 0) column.addView(controls, 0)
         grid = GridViews(v, cells, empty, column, switch).also { showApps(it, s.apps) }
         return ScrollView(activity).apply {
             layoutParams = ViewGroup.LayoutParams(MATCH, MATCH)

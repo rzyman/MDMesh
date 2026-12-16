@@ -396,6 +396,13 @@ a device out. To rotate it, delete the row and restart the server: devices alrea
 inside its 24 h retry window gets a secret derived with the new key on its next retry (or recovers it, on a refused
 check-in).
 
+## Device history the server keeps
+
+- Commands, the event timeline and the location trail (`agentCommand`, `device_event`, `device_location`): until the
+  device is deleted.
+- Each app's foreground time per day (`device_app_usage`, one row per device, day and app): 90 days. A task deletes
+  older days once a day, starting 10 minutes after the server starts.
+
 ## Backups and restore
 
 **Docker.** One-click updates dump the database first, and a rollback restores that dump
@@ -497,6 +504,7 @@ record of what the account did that nothing else reads.
    DELETE FROM device_state WHERE deviceNumber IN (SELECT number FROM gone);
    DELETE FROM device_event WHERE deviceNumber IN (SELECT number FROM gone);
    DELETE FROM device_location WHERE deviceNumber IN (SELECT number FROM gone);
+   DELETE FROM device_app_usage WHERE deviceNumber IN (SELECT number FROM gone);
    DELETE FROM agentRolloutCanary WHERE rolloutId IN (SELECT id FROM agentRollout WHERE customerId = :cid);
    DELETE FROM agentRollout WHERE customerId = :cid;
    DELETE FROM agentEnrollmentToken WHERE customerId = :cid;

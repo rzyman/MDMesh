@@ -1,6 +1,7 @@
 package com.mdmesh.core.capability
 
 import android.os.Build
+import com.mdmesh.proto.APP_USAGE_CAPABILITY
 import com.mdmesh.proto.AgentInfo
 import com.mdmesh.proto.Capabilities
 import com.mdmesh.proto.CapabilityMatrix
@@ -26,6 +27,7 @@ class CapabilityCollector(
     private val oem: () -> OemCapability,
     private val deviceOwnerAppManagementKeys: List<String> = emptyList(),
     private val deviceActionKeys: List<String> = emptyList(),
+    private val usageAccessGranted: () -> Boolean = { false },
     private val buildInfo: BuildInfo = BuildInfo.fromAndroid(),
 ) : CapabilitySource {
 
@@ -51,7 +53,7 @@ class CapabilityCollector(
             capabilities = Capabilities(
                 policy = policyKeys(),
                 appManagement = if (deviceOwner) deviceOwnerAppManagementKeys else emptyList(),
-                device = deviceActionKeys,
+                device = if (usageAccessGranted()) deviceActionKeys + APP_USAGE_CAPABILITY else deviceActionKeys,
                 remoteControl = remoteControl(),
                 oem = oem(),
             ),

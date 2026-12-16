@@ -18,10 +18,12 @@ import com.hmdm.persistence.domain.DeviceSyncRow;
 import com.hmdm.notification.AgentWakeHub;
 import com.hmdm.rest.json.AgentBulkCommandRequest;
 import com.hmdm.rest.json.Response;
+import com.hmdm.rest.json.agent.AppUsageView;
 import com.hmdm.rest.json.agent.CommandHistoryView;
 import com.hmdm.rest.json.agent.ConfigStatusView;
 import com.hmdm.rest.json.agent.ConfigSyncSummary;
 import com.hmdm.rest.resource.support.AdminCommandPolicy;
+import com.hmdm.rest.resource.support.AppUsageDays;
 import com.hmdm.rest.resource.support.InstallHashes;
 import com.hmdm.rest.resource.support.KioskCommandImages;
 import com.hmdm.rest.json.agent.DesiredConfig;
@@ -46,7 +48,9 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -674,6 +678,36 @@ public class AgentAdminResource {
         }
         long sinceMillis = since == null ? 0L : since;
         return Response.OK(commandDAO.listLocations(deviceId, sinceMillis, 500));
+    }
+
+    // =================================================================================================================
+    @ApiOperation(value = "App usage", notes = "Each app's foreground time (screen on and unlocked) over the device's "
+            + "last `days` days (1 to 90, default 7) of its own calendar, ending with the last day it reported, most "
+            + "used first. `reported` says whether the agent can read the phone's usage data.")
+    @GET
+    @Path("/devices/{deviceId}/appUsage")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getAppUsage(@PathParam("deviceId") String deviceId, @QueryParam("days") Integer days) {
+        Optional<Integer> customerId = SecurityContext.get().getCurrentCustomerId();
+        if (!customerId.isPresent()) {
+            return Response.PERMISSION_DENIED();
+        }
+        Device device = unsecureDAO.getDeviceByNumber(deviceId);
+        if (device == null) {
+            return Response.ERROR("error.agent.device.unknown");
+        }
+        if (!deviceDAO.isAccessibleToUser(device)) {
+            return Response.PERMISSION_DENIED();
+        }
+        AppUsageView view = new AppUsageView();
+        view.setReported(AgentCapabilityTokens.isAllowed(AppUsageDays.CAPABILITY,
+                AgentCapabilityTokens.flatten(commandDAO.getDeviceCapabilities(deviceId))));
+        view.setDays(AppUsageDays.daysShown(days));
+        LocalDate lastDay = commandDAO.lastAppUsageDay(deviceId);
+        view.setLastDay(lastDay == null ? null : lastDay.toString());
+        view.setApps(lastDay == null ? Collections.emptyList()
+                : commandDAO.appUsageSince(deviceId, lastDay.minusDays(view.getDays() - 1)));
+        return Response.OK(view);
     }
 
     // =================================================================================================================

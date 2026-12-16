@@ -134,6 +134,8 @@ public class AgentDeviceAccessTest {
             @Override public List listEvents(String n, long s, int l) { return new ArrayList<>(); }
             @Override public List<AgentCommand> listHistory(String n, long s, int l) { return new ArrayList<>(); }
             @Override public List listLocations(String n, long s, int l) { return new ArrayList<>(); }
+            @Override public java.time.LocalDate lastAppUsageDay(String n) { return java.time.LocalDate.of(2026, 12, 16); }
+            @Override public List appUsageSince(String n, java.time.LocalDate from) { return new ArrayList<>(); }
             @Override public String getDeviceCapabilities(String n) { return null; }
             @Override public AgentCommand findLatestOfType(String n, String t) { return null; }
             @Override public List<Device> listEnrolledSince(int customerId, int userId, boolean superAdmin, long since,
@@ -319,6 +321,7 @@ public class AgentDeviceAccessTest {
         routes.put("events", () -> resource.listEvents(number, null, null));
         routes.put("commands", () -> resource.listCommands(number, null));
         routes.put("locations", () -> resource.listLocations(number, null));
+        routes.put("appUsage", () -> resource.getAppUsage(number, null));
         routes.put("forceSync", () -> resource.forceSync(number));
         routes.put("retryConfig", () -> resource.retryConfig(number));
         return routes;

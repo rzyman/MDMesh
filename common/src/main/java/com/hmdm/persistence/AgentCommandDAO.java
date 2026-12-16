@@ -7,6 +7,7 @@ package com.hmdm.persistence;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.hmdm.persistence.domain.AgentCommand;
+import com.hmdm.persistence.domain.DeviceAppUsage;
 import com.hmdm.persistence.domain.DeviceEvent;
 import com.hmdm.persistence.domain.DeviceState;
 import com.hmdm.persistence.domain.DeviceSyncRow;
@@ -14,7 +15,9 @@ import com.hmdm.persistence.mapper.AgentCommandMapper;
 import com.hmdm.persistence.mapper.AgentDeviceMapper;
 import com.hmdm.persistence.mapper.DeviceEventMapper;
 import com.hmdm.persistence.mapper.DeviceStateMapper;
+import com.hmdm.rest.json.agent.AppUsageView;
 
+import java.time.LocalDate;
 import java.util.List;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -259,6 +262,34 @@ public class AgentCommandDAO {
     public java.util.List<com.hmdm.persistence.domain.DeviceLocation> listLocations(
             String deviceNumber, long since, int limit) {
         return deviceMapper.listLocations(deviceNumber, since, limit);
+    }
+
+    /**
+     * Store a check-in's foreground times, one statement; a (day, package) already stored keeps the larger time.
+     * {@code rows} must name each (day, package) once.
+     *
+     * @throws DeviceGoneException the device was deleted meanwhile
+     */
+    public void recordAppUsage(String deviceNumber, List<DeviceAppUsage> rows) {
+        if (rows.isEmpty()) {
+            return;
+        }
+        DeviceGoneException.guard(deviceNumber, () -> deviceMapper.upsertAppUsage(deviceNumber, rows));
+    }
+
+    /** The last day the device reported foreground times for, or null if it never did. */
+    public LocalDate lastAppUsageDay(String deviceNumber) {
+        return deviceMapper.lastAppUsageDay(deviceNumber);
+    }
+
+    /** Each app's foreground time from {@code from} on, most used first. */
+    public List<AppUsageView.App> appUsageSince(String deviceNumber, LocalDate from) {
+        return deviceMapper.appUsageSince(deviceNumber, from);
+    }
+
+    /** Delete every device's foreground times of days before {@code oldestKept}; returns how many rows went. */
+    public int deleteAppUsageBefore(LocalDate oldestKept) {
+        return deviceMapper.deleteAppUsageBefore(oldestKept);
     }
 
     /** True if a pending or delivered command of {@code type} is already queued for the device. */

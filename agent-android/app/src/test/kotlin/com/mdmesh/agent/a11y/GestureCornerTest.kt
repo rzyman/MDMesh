@@ -33,6 +33,7 @@ class GestureCornerTest {
             override fun openAgain() = Unit
             override fun requestExit() { exits++ }
             override fun toggleRinger() = Unit
+            override fun openAppUsage() = Unit
         }
         val s = A11yScreens()
         KioskRenderer(a, actions).render(

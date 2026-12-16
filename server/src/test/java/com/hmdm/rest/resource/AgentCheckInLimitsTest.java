@@ -9,10 +9,12 @@ import com.hmdm.persistence.AgentCommandDAO;
 import com.hmdm.persistence.UnsecureDAO;
 import com.hmdm.persistence.domain.AgentCommand;
 import com.hmdm.persistence.domain.Device;
+import com.hmdm.persistence.domain.DeviceAppUsage;
 import com.hmdm.persistence.domain.DeviceEvent;
 import com.hmdm.persistence.domain.DeviceLocation;
 import com.hmdm.persistence.domain.DeviceState;
 import com.hmdm.rest.json.Response;
+import com.hmdm.rest.json.agent.AgentAppUsageDay;
 import com.hmdm.rest.json.agent.AgentCapabilities;
 import com.hmdm.rest.json.agent.AgentCheckInRequest;
 import com.hmdm.rest.json.agent.AgentCommandResult;
@@ -20,6 +22,7 @@ import com.hmdm.rest.json.agent.AgentDeviceState;
 import com.hmdm.rest.json.agent.AgentProtocol;
 import com.hmdm.rest.json.agent.AgentTelemetryEvent;
 import com.hmdm.rest.resource.support.AppReconciler;
+import com.hmdm.rest.resource.support.AppUsageDaysTest;
 import com.hmdm.rest.resource.support.ConfigAppInstaller;
 import com.hmdm.rest.resource.support.ConfigReconciler;
 import com.hmdm.rest.resource.support.InstallHashes;
@@ -36,6 +39,8 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -135,6 +140,15 @@ public class AgentCheckInLimitsTest {
             insertEvent(n, "kioskReturn", ts, detail);
         }
         @Override public void updateHardwareId(String n, String id) { hardwareIds.add(id); }
+        final List<DeviceAppUsage> appUsage = new ArrayList<>();
+        /** Set: the database fails the app usage write with this SQL state. */
+        String appUsageWriteFails;
+        @Override public void recordAppUsage(String n, List<DeviceAppUsage> rows) {
+            if (appUsageWriteFails != null) {
+                throw new PersistenceException(new SQLException("failed", appUsageWriteFails));
+            }
+            appUsage.addAll(rows);
+        }
     }
 
     static final class NoopReconciler extends ConfigReconciler {
@@ -256,6 +270,36 @@ public class AgentCheckInLimitsTest {
                 assertEquals(0, commands.lastSeenStamps);
                 assertEquals(Collections.emptyList(), commands.events);
             }
+        }
+    }
+
+    private static AgentCheckInRequest appUsageAndAnEvent(AgentAppUsageDay... days) {
+        AgentCheckInRequest req = stateAndAnEvent();
+        req.setAppUsage(Arrays.asList(days));
+        return req;
+    }
+
+    @Test
+    public void storesTheReportedAppUsageItCanAndSkipsTheRest() {
+        String today = LocalDate.now(ZoneOffset.UTC).toString();
+        Response r = checkin(appUsageAndAnEvent(AppUsageDaysTest.usage(today, "com.whatsapp", 1834L),
+                AppUsageDaysTest.usage(today, "not a package", 5L), null));
+        assertEquals(Response.ResponseStatus.OK, r.getStatus());
+        assertEquals(1, commands.appUsage.size());
+        assertEquals("com.whatsapp", commands.appUsage.get(0).getPackageName());
+        assertEquals(1834, commands.appUsage.get(0).getForegroundSeconds());
+    }
+
+    @Test
+    public void anAppUsageWriteThatFailsCostsTheCheckInNothingElse() {
+        for (String failure : Arrays.asList("22001", "08006", "40P01")) {
+            setUp();
+            commands.appUsageWriteFails = failure;
+            Response r = checkin(appUsageAndAnEvent(
+                    AppUsageDaysTest.usage(LocalDate.now(ZoneOffset.UTC).toString(), "com.whatsapp", 60L)));
+            assertEquals(failure, Response.ResponseStatus.OK, r.getStatus());
+            assertEquals(failure, 1, eventsAccepted(r));
+            assertEquals(failure, Collections.singletonList("boot"), commands.events);
         }
     }
 

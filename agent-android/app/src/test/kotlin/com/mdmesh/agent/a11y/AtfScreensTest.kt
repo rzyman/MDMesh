@@ -135,6 +135,13 @@ abstract class AtfScreensTest(private val fontScale: Float = 1f) {
 
     @Test fun kioskGrid() = kiosk("grid", grid(KioskPalette.DEFAULT))
 
+    @Test fun kioskGridWithAppUsageButton() = check(
+        "grid with the App usage button",
+        s.kioskScreen(grid(KioskPalette.DEFAULT), appUsageButton = true).window.decorView,
+    )
+
+    @Test fun appUsageList() = check("App usage list", s.appUsageList().window.decorView)
+
     @Test fun kioskGridWhite() = kiosk("white grid", grid(KioskPalette.of(WHITE, LIGHT_TEXT)))
 
     @Test fun kioskGridBrandRed() = kiosk("red grid", grid(KioskPalette.of(BRAND_RED, WHITE)))

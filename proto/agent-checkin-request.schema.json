@@ -17,6 +17,20 @@
     "state": { "type": "object", "additionalProperties": true, "description": "Compact device-state snapshot (AgentDeviceStateDto): battery, charging, locked, kioskActive, androidRelease, lastBootAt, and optional fields such as agentVersion and powerMode." },
     "telemetry": { "type": "object", "additionalProperties": true, "description": "Full device census (TelemetrySnapshot); supersedes state." },
     "events": { "type": "array", "items": { "type": "object", "additionalProperties": true }, "description": "Buffered lifecycle events (TelemetryEventDto) flushed on this check-in, oldest first. The response's eventsAccepted (protocol 1.12) says how many the server consumed; a server without it stores the first 100 and drops the rest, so send at most 100 until a response carries it. A type outside ^[A-Za-z0-9._-]{1,64}$ is skipped." },
-    "hardwareId": { "type": "string", "description": "The same stable, permission-free device id as on enroll, so an enrolled device can backfill it." }
+    "hardwareId": { "type": "string", "description": "The same stable, permission-free device id as on enroll, so an enrolled device can backfill it." },
+    "appUsage": {
+      "type": "array",
+      "description": "Protocol 1.13, optional: each app's foreground time (screen on and unlocked) per day of the device's own calendar, the last seven days, sent in full on every check-in. The server keeps the larger time of a day it already has, for 90 days; it reads the first 2000 rows and skips one it can't store.",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["day", "packageName", "foregroundSeconds"],
+        "properties": {
+          "day": { "type": "string", "format": "date", "description": "YYYY-MM-DD, the device's local calendar." },
+          "packageName": { "type": "string", "maxLength": 255 },
+          "foregroundSeconds": { "type": "integer", "minimum": 0, "maximum": 86400 }
+        }
+      }
+    }
   }
 }

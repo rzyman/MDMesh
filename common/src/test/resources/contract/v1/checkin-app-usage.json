@@ -1,0 +1,11 @@
+{
+  "protocolVersion": "1.13",
+  "deviceId": "dev-1",
+  "hardwareId": "abc123",
+  "capabilities": { "protocol": "1.13", "policy": [], "device": ["lock", "appUsage"], "remoteTier": "none" },
+  "state": { "battery": 80, "androidRelease": "14", "agentVersion": "0.7.0" },
+  "appUsage": [
+    { "day": "2026-12-15", "packageName": "com.whatsapp", "foregroundSeconds": 1834 },
+    { "day": "2026-12-16", "packageName": "com.google.android.youtube", "foregroundSeconds": 600 }
+  ]
+}

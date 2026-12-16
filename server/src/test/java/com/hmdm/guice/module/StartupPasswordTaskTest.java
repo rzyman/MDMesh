@@ -51,7 +51,7 @@ public class StartupPasswordTaskTest {
         UnsecureDAO dao = new UnsecureDAO(null, users.mapper, null, new Fakes.FakeMapper<>(CommonMapper.class).mapper,
                 null, null, null, null, null, null, null, null, new Fakes.FakeMapper<>(CustomerMapper.class).mapper, null,
                 ".", 2, "com.hmdm.launcher");
-        module = new StartupTaskModule(null, dao, null, null, null, null, null, null, 0, "", false, false);
+        module = new StartupTaskModule(null, dao, null, null, null, null, null, null, null, 0, "", false, false);
     }
 
     @Test

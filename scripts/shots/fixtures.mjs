@@ -244,7 +244,16 @@ export function buildDeviceDetailFixtures(base, now = Date.now()) {
     { id: 381, type: 'device.lockscreenMessage', status: 'done', createdAt: now - 4 * day, completedAt: now - 4 * day },
   ];
   const configuration = { id: 4, name: 'Default', requestUpdates: 'WIFI', kioskMode: false, applications: [] };
-  return { telemetry, configStatus, commands, configuration };
+  const appUsage = {
+    reported: true, lastDay: new Date(now).toISOString().slice(0, 10), days: 7,
+    apps: [
+      { packageName: 'com.acme.fieldops', foregroundSeconds: 14 * hour + 22 * min },
+      { packageName: 'com.whatsapp', foregroundSeconds: 2 * hour + 41 * min },
+      { packageName: 'com.android.chrome', foregroundSeconds: 58 * min },
+      { packageName: 'com.android.camera2', foregroundSeconds: 12 * min },
+    ].map((a) => ({ ...a, foregroundSeconds: a.foregroundSeconds / 1000 })),
+  };
+  return { telemetry, configStatus, commands, configuration, appUsage };
 }
 
 /** REST answers for the v2 device-detail page, or undefined to fall through to the shared fixtures. */
@@ -252,6 +261,7 @@ export function deviceDetailRest(method, p, dd) {
   if (method === 'GET' && /\/devices\/[^/]+\/telemetry$/.test(p)) return dd.telemetry;
   if (method === 'GET' && /\/devices\/[^/]+\/configStatus$/.test(p)) return dd.configStatus;
   if (method === 'GET' && /\/agent\/v1\/devices\/[^/]+\/commands/.test(p)) return dd.commands;
+  if (method === 'GET' && /\/agent\/v1\/devices\/[^/]+\/appUsage/.test(p)) return dd.appUsage;
   if (method === 'GET' && /\/private\/configurations\/4$/.test(p)) return dd.configuration; // device 101's configuration
   if (method === 'POST' && /\/devices\/[^/]+\/syncApps$/.test(p)) return { queued: 2 };
   if (method === 'POST' && /\/agent\/v1\/devices\/[^/]+\/commands$/.test(p)) return { id: 413, status: 'pending' };

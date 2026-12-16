@@ -137,6 +137,14 @@ starts with how many it dropped.
 Delivery is at least once: a check-in that fails or loses its response after the server stored its events makes the
 agent send them again, and the server doesn't recognise a resent event, so the timeline can show one twice.
 
+`appUsage` (protocol 1.13, optional) is each app's foreground time per day, `{ "day": "2026-12-16", "packageName":
+"com.whatsapp", "foregroundSeconds": 1834 }`, counted while the screen is on and unlocked. Days are the device's own
+calendar, the last seven, sent in full on every check-in, so nothing is acknowledged or queued: a check-in that fails
+loses nothing. The server reads the first 2000 rows and keeps 90 days. For a day and app it already has it keeps the
+larger time (events Android has since dropped can make a later count smaller). It skips a row whose package name isn't
+a plain Android package name, whose time isn't 0 to 86400, or whose day is outside the kept days or past tomorrow UTC.
+An agent sends it only while it advertises the `appUsage` device capability.
+
 An agent runs its commands inside a check-in, one check-in at a time, and reports each result in a later check-in. So
 when a check-in arrives without the result of a `config.apply` delivered before it, and the server would send the
 configuration again (the device's applied revision differs from the current one, or its agent version changed), the

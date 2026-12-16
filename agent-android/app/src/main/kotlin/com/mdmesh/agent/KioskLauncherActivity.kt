@@ -39,6 +39,7 @@ import com.mdmesh.core.kiosk.KioskBackgroundImageStore
 import com.mdmesh.core.store.KioskStateStore
 import com.mdmesh.core.sync.CheckInWorker
 import com.mdmesh.core.telemetry.EventSink
+import com.mdmesh.core.usage.AppUsageSource
 import com.mdmesh.kiosk.CrashLoopGuard
 import com.mdmesh.kiosk.Boot
 import com.mdmesh.kiosk.ExitPinFormat
@@ -84,6 +85,7 @@ class KioskLauncherActivity : ComponentActivity() {
     @Inject lateinit var holdStore: HoldStore
     @Inject lateinit var backgroundImages: KioskBackgroundImageStore
     @Inject lateinit var pinGate: ExitPinGate
+    @Inject lateinit var appUsage: AppUsageSource
 
     /** Last applied non-null kiosk state, so [onResume] can recover a bounced single-app pin. */
     private var active: KioskApplyPayload? = null
@@ -224,6 +226,7 @@ class KioskLauncherActivity : ComponentActivity() {
         registerSystemReceiver(ringerChanges, IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION))
         // It may have changed while the launcher was stopped.
         showRinger()
+        showAppUsageButtonWhileReadable()
     }
 
     /**
@@ -460,6 +463,15 @@ class KioskLauncherActivity : ComponentActivity() {
             ringer.advance()
             showRinger()
         }
+
+        override fun openAppUsage() {
+            runCatching { startActivity(AppUsageActivity.intent(this@KioskLauncherActivity, active?.let(::palette))) }
+        }
+    }
+
+    /** The grid's App usage button, while the phone gives the agent usage access (it can be taken back any time). */
+    private fun showAppUsageButtonWhileReadable() {
+        renderer.appUsageShown = appUsage.usageAccessGranted()
     }
 
     /** The grid's ringer switch, with the ringer's mode now; none while the kiosk locks the volume (it is muted). */

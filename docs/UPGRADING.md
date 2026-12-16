@@ -268,10 +268,32 @@ sends again the ones the server didn't take, and it reports how many a full buff
 server, which takes the first 100 of a check-in's events: the agent then sends at most 100 at a time
 ([VERSIONING](../proto/VERSIONING.md)).
 
+Agent 0.7.0 speaks protocol 1.13: while the phone gives it Usage access, it sends each app's time on screen for the
+last 7 days and advertises `appUsage` ([below](#app-usage-access)). An older server ignores the times, and an older
+agent sends none: its device's **App usage** tab says the phone doesn't share its usage.
+
 Downgrading the agent below 0.5.1 and upgrading again can bring back agent state removed meanwhile, such as a kiosk
 exited or credentials cleared while the older agent ran.
 
+### App usage access
+
+Android lets an app read other apps' usage only with Usage access, which the person using the phone, or an admin,
+turns on once; the agent doesn't grant it to itself. On each phone, either:
+
+- open the MDMesh agent (its status screen, outside kiosk mode) and tap **Grant usage access**, then turn it on for
+  MDMesh; or
+- with USB debugging on, run `adb shell appops set com.mdmesh.agent GET_USAGE_STATS allow`.
+
+The phone's last week shows up in the console with its next check-in, and the kiosk grid shows its clock button.
+Turning the access off hides the button and stops the reports; the console keeps what it has for 90 days.
+
 ## Version notes
+
+### v0.7.0
+
+- **App usage needs Usage access on each phone** ([how](#app-usage-access)). Without it nothing changes on the phone,
+  and its **App usage** tab says it doesn't share its usage. The server keeps 90 days of times in a new table,
+  `device_app_usage`, and deletes older days once a day ([Operations](OPERATIONS.md#device-history-the-server-keeps)).
 
 ### v0.6.0
 

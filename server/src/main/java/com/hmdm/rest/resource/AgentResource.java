@@ -19,6 +19,7 @@ import com.hmdm.persistence.domain.DeviceEvent;
 import com.hmdm.persistence.domain.DeviceState;
 import com.hmdm.rest.json.agent.AgentDeviceState;
 import com.hmdm.rest.json.Response;
+import com.hmdm.rest.json.agent.AgentAppUsageDay;
 import com.hmdm.rest.json.agent.AgentCapabilities;
 import com.hmdm.rest.json.agent.AgentCheckInRequest;
 import com.hmdm.rest.json.agent.AgentCheckInResponse;
@@ -27,6 +28,7 @@ import com.hmdm.rest.json.agent.AgentEnrollRequest;
 import com.hmdm.rest.json.agent.AgentEnrollResponse;
 import com.hmdm.rest.json.agent.AgentProtocol;
 import com.hmdm.rest.json.agent.AgentTelemetryEvent;
+import com.hmdm.rest.resource.support.AppUsageDays;
 import com.hmdm.util.AgentCapabilityTokens;
 import com.hmdm.util.CryptoUtil;
 import com.hmdm.util.WindowLimiter;
@@ -47,6 +49,8 @@ import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -482,6 +486,8 @@ public class AgentResource {
         // Stamp last-seen so the admin UI shows the device online: after the state, so a check-in that fails on its
         // write doesn't.
         commandDAO.touchLastUpdate(deviceNumber);
+
+        recordAppUsage(deviceNumber, request.getAppUsage());
 
         int eventsAccepted = ingestEvents(device, request.getEvents(),
                 AgentProtocol.atLeast(request.getProtocolVersion(), 1, 12));
@@ -949,6 +955,29 @@ public class AgentResource {
             throw e;
         } catch (Exception e) {
             logger.warn("Failed to record location for {}: {}", deviceNumber, e.getMessage());
+        }
+    }
+
+    /**
+     * Store the check-in's foreground times ({@link AppUsageDays} says which). Not storing them costs the device
+     * nothing it can't make up: the agent sends its whole week again on its next check-in.
+     */
+    private void recordAppUsage(String deviceNumber, List<AgentAppUsageDay> reported) {
+        if (reported == null || reported.isEmpty()) {
+            return;
+        }
+        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+        int refused = AppUsageDays.refused(reported, today);
+        if (refused > 0) {
+            warnIgnored("Device " + deviceNumber, "appUsage", refused + " of its days with no plain package name, "
+                    + "a time outside 0-86400 seconds or a day the server doesn't keep");
+        }
+        try {
+            commandDAO.recordAppUsage(deviceNumber, AppUsageDays.rows(deviceNumber, reported, today));
+        } catch (DeviceGoneException e) {
+            throw e;
+        } catch (Exception e) {
+            logger.warn("Failed to record app usage for {}: {}", deviceNumber, e.getClass().getSimpleName());
         }
     }
 

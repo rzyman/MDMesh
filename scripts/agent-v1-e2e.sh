@@ -124,6 +124,16 @@ echo "== read events =="
 chk "events has boot" \
   "$(curl -s -b "$CJ" "$BASE/rest/private/agent/v1/devices/$DID/events?since=0" | field "'boot' in [e['type'] for e in d['data']]")" "True"
 
+echo "== check-in with app usage (1.13) =="
+TODAY=$(date -u +%F)
+chk "appUsage checkin OK" \
+  "$(curl -s -X POST -H "Authorization: Bearer $SEC" -H 'Content-Type: application/json' \
+     -d "{\"protocolVersion\":\"1.13\",\"deviceId\":\"$DID\",\"capabilities\":{\"policy\":[\"wifi\"],\"device\":[\"appUsage\"]},\"appUsage\":[{\"day\":\"$TODAY\",\"packageName\":\"com.whatsapp\",\"foregroundSeconds\":1834},{\"day\":\"$TODAY\",\"packageName\":\"not a package\",\"foregroundSeconds\":5}]}" \
+     "$BASE/rest/public/agent/v1/checkin" | field "d['status']")" "OK"
+chk "appUsage read: reported, today's WhatsApp, the bad row skipped" \
+  "$(curl -s -b "$CJ" "$BASE/rest/private/agent/v1/devices/$DID/appUsage?days=7" | field "(d['data']['reported'], d['data']['lastDay'], [(a['packageName'], a['foregroundSeconds']) for a in d['data']['apps']])")" \
+  "(True, '$TODAY', [('com.whatsapp', 1834)])"
+
 echo "== read device state =="
 chk "state battery=77" \
   "$(curl -s -b "$CJ" "$BASE/rest/private/agent/v1/devices/$DID/state" | field "d['data']['battery']")" "77"

@@ -43,6 +43,9 @@ public class AgentCheckInRequest {
     /** Buffered lifecycle events flushed on this check-in. */
     private List<AgentTelemetryEvent> events;
 
+    /** Foreground time per app and day, the last seven days (protocol 1.13); null from older agents. */
+    private List<AgentAppUsageDay> appUsage;
+
     public AgentCheckInRequest() {
     }
 }
