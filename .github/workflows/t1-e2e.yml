@@ -69,7 +69,7 @@ jobs:
       DEV_DEBUG_PORT: "0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - uses: ./.github/actions/dockerhub-login
+      - uses: ./.github/actions/dockerhub-pulls
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           token: ${{ secrets.DOCKERHUB_TOKEN }}
@@ -185,7 +185,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0   # rollback-e2e reads v0.4.0's files (git archive) and builds origin/main
-      - uses: ./.github/actions/dockerhub-login
+      - uses: ./.github/actions/dockerhub-pulls
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           token: ${{ secrets.DOCKERHUB_TOKEN }}

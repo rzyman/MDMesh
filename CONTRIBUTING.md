@@ -84,8 +84,9 @@ file named `Dockerfile*` runs everything (`docker/*.Dockerfile` goes through eac
 New Kotlin must pass detekt; old findings are in `agent-android/config/detekt/baseline.xml`. A failed T1 uploads its
 logs as the `t1-e2e-logs` artifact, and a red T1 on `main` opens a tracking issue.
 T0 and T1 pull their base images from Docker Hub, whose anonymous limit is shared by everyone on a runner's
-address and fails jobs with `429 Too Many Requests`. Set the repository secrets `DOCKERHUB_USERNAME` and
-`DOCKERHUB_TOKEN` (a read-only Docker Hub access token) and those jobs log in first; without them they pull anonymously.
+address and fails jobs with `429 Too Many Requests`. On GitHub-hosted runners they pull through Google's mirror
+(`mirror.gcr.io`) first. Setting the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` (a read-only
+Docker Hub access token) also makes them log in, for what the mirror doesn't have.
 
 ### Commit messages
 
