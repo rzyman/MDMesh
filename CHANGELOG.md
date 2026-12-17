@@ -9,16 +9,22 @@ Unreleased.
 
 ## Unreleased
 
+## v0.7.0 — 2026-12-17
+
 Upgrading
 - App usage needs each phone to give the MDMesh agent Usage access once: on the phone, open the agent's status screen
   and tap **Grant usage access**, or run `adb shell appops set com.mdmesh.agent GET_USAGE_STATS allow`. A phone
-  without it works as before and reports no usage ([UPGRADING.md](docs/UPGRADING.md)).
+  without it works as before and reports no usage
+  ([UPGRADING](https://github.com/rzyman/MDMesh/blob/main/docs/UPGRADING.md#app-usage-access)).
 
 New
 - App usage. The agent counts how long each app is on screen while the screen is on and unlocked, per day. The kiosk
   grid has a clock button next to the ringer switch that lists each app's time today and over the last 7 days, and
   the console's device page has an **App usage** tab with each app's time over today, 7, 30 or 90 days. The server
-  keeps 90 days (agent protocol 1.13).
+  keeps 90 days.
+
+Under the hood
+- Agent protocol 1.13 (additive) ([VERSIONING](https://github.com/rzyman/MDMesh/blob/main/proto/VERSIONING.md)).
 
 ## v0.6.4 — 2026-12-03
 
