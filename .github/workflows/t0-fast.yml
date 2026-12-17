@@ -92,13 +92,11 @@ jobs:
     # PostgreSQL for the server entry's database-backed tests (AgentEnrollmentTransactionTest: the enroll transaction,
     # its row locks and rollback). The same major version as docker-compose.yml. An empty image skips the service, so
     # it starts only for the server entry, and only when the server paths changed (when its steps run). Published on a
-    # random host port: a shared runner may run several jobs at once.
+    # random host port: a shared runner may run several jobs at once. Pulled through Google's Docker Hub mirror: the
+    # service starts before any step can log in, and Docker Hub limits anonymous pulls per runner address (429).
     services:
       postgres:
-        image: ${{ (matrix.name == 'server' && (needs.paths.outputs.all == 'true' || fromJSON(needs.paths.outputs.matched).server)) && 'postgres:14' || '' }}
-        credentials:   # empty without the secrets: the runner then pulls anonymously
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+        image: ${{ (matrix.name == 'server' && (needs.paths.outputs.all == 'true' || fromJSON(needs.paths.outputs.matched).server)) && 'mirror.gcr.io/library/postgres:14' || '' }}
         env:
           POSTGRES_USER: mdmesh_test
           POSTGRES_PASSWORD: mdmesh_test
