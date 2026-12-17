@@ -69,6 +69,10 @@ jobs:
       DEV_DEBUG_PORT: "0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: ./.github/actions/dockerhub-pulls
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          token: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build + start the dev stack's postgres + server
         # The suite talks to the API directly; caddy and supervisor are not needed (server depends only on postgres).
@@ -181,6 +185,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0   # rollback-e2e reads v0.4.0's files (git archive) and builds origin/main
+      - uses: ./.github/actions/dockerhub-pulls
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          token: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Free disk space (the runner's preinstalled toolchains)
         # rollback-e2e builds six images, pulls five more, and copies them all into docker:dind and its registry: more
         # than a hosted runner has free. These toolchains are unused here.

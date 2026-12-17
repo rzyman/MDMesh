@@ -1,0 +1,35 @@
+name: dockerhub-pulls
+description: >-
+  Keep the job's Docker Hub pulls off the runner address's anonymous limit (429 Too Many Requests). On a GitHub-hosted
+  runner the daemon pulls through Google's Docker Hub mirror (mirror.gcr.io), falling back to Docker Hub for what the
+  mirror lacks; a self-hosted runner's daemon is left as its owner set it up. With the DOCKERHUB_USERNAME and
+  DOCKERHUB_TOKEN secrets it also logs in, so the fallback counts against that account.
+inputs:
+  username:
+    description: secrets.DOCKERHUB_USERNAME
+    default: ""
+  token:
+    description: secrets.DOCKERHUB_TOKEN (a read-only personal access token is enough)
+    default: ""
+runs:
+  using: composite
+  steps:
+    # SIGHUP reloads registry-mirrors in place; a restart would stop the job's service containers.
+    - if: runner.environment == 'github-hosted'
+      shell: bash
+      run: |
+        set -euo pipefail
+        f=/etc/docker/daemon.json
+        { sudo cat "$f" 2>/dev/null || echo '{}'; } | jq '."registry-mirrors" = ["https://mirror.gcr.io"]' > "$RUNNER_TEMP/daemon.json"
+        sudo install -m 644 "$RUNNER_TEMP/daemon.json" "$f"
+        sudo kill -HUP "$(pidof dockerd)"
+        for _ in 1 2 3 4 5 6 7 8 9 10; do
+          grep -q mirror.gcr.io <<<"$(docker info --format '{{.RegistryConfig.Mirrors}}')" && exit 0
+          sleep 1
+        done
+        echo "::warning::the Docker daemon did not take mirror.gcr.io; pulling from Docker Hub directly"
+    - if: inputs.username != '' && inputs.token != ''
+      uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+      with:
+        username: ${{ inputs.username }}
+        password: ${{ inputs.token }}
