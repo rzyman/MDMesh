@@ -69,6 +69,8 @@ data class AgentCheckInRequest(
     val events: List<TelemetryEventDto> = emptyList(),
     /** Same stable device id as enroll — lets already-enrolled devices backfill it. */
     val hardwareId: String? = null,
+    /** The last seven days' foreground time per app (protocol 1.13); null while the agent can't read usage data. */
+    val appUsage: List<AppUsageDayDto>? = null,
 )
 
 /** Compact device-state snapshot (device -> server) reported on each check-in. */

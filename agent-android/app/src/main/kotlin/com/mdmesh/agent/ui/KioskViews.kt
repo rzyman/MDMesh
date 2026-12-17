@@ -257,10 +257,10 @@ fun KioskViews.outlinedButton(label: String): Button = button(
 )
 
 /**
- * The grid's ringer switch: a round icon button like the Exit kiosk one (background fill, 1dp edge in the text
- * colour), 40dp visible in a 48dp target. [bindRinger] sets its mode.
+ * A round icon button above the grid, like the Exit kiosk one (background fill, 1dp edge in the text colour), 40dp
+ * visible in a 48dp target: the ringer switch ([bindRinger] sets its mode) and [appUsageButton].
  */
-fun KioskViews.ringerButton(): ImageView = ImageView(context).apply {
+fun KioskViews.roundIconButton(): ImageView = ImageView(context).apply {
     val circle = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
         setColor(palette.background)
@@ -290,10 +290,16 @@ fun KioskViews.ringerButton(): ImageView = ImageView(context).apply {
     })
 }
 
-/** Shows [mode] on a [ringerButton]: its icon, and what TalkBack reads. */
+/** Shows [mode] on a [roundIconButton]: its icon, and what TalkBack reads. */
 fun KioskViews.bindRinger(button: ImageView, mode: RingerMode) {
     button.setImageDrawable(AppCompatResources.getDrawable(context, mode.icon))
     button.contentDescription = context.getString(mode.label)
+}
+
+/** The grid's button to the list of how long each app was used. */
+fun KioskViews.appUsageButton(): ImageView = roundIconButton().apply {
+    setImageDrawable(AppCompatResources.getDrawable(context, R.drawable.ic_v2_clock))
+    contentDescription = context.getString(R.string.kiosk_app_usage)
 }
 
 private const val RINGER_TARGET_DP = 48

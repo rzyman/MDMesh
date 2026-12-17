@@ -173,12 +173,17 @@ class A11yScreens {
 
     // ---- kiosk launcher ----
 
-    /** [screen] drawn by the launcher's renderer, on the app theme. */
-    fun kioskScreen(screen: KioskScreen, backdrop: android.graphics.Bitmap? = null): ComponentActivity {
+    /** [screen] drawn by the launcher's renderer, on the app theme; [appUsageButton]: with the grid's clock button. */
+    fun kioskScreen(
+        screen: KioskScreen,
+        backdrop: android.graphics.Bitmap? = null,
+        appUsageButton: Boolean = false,
+    ): ComponentActivity {
         val c = Robolectric.buildActivity(ComponentActivity::class.java)
         c.get().setTheme(R.style.Theme_MdmAgent)
         val a = start(c)
         val renderer = KioskRenderer(a, NoActions)
+        renderer.appUsageShown = appUsageButton
         renderer.render(screen)
         backdrop?.let { image ->
             // Through the launcher's own decoder: written as a PNG, decoded for this window and colour.
@@ -219,6 +224,21 @@ class A11yScreens {
     }
 
     private fun lockTask(): Int = app.getSystemService(ActivityManager::class.java).lockTaskModeState
+
+    /** The kiosk's App usage list on a phone that shares no usage: its notice in place of the list. */
+    fun appUsageList(): com.mdmesh.agent.AppUsageActivity {
+        val appOps = app.getSystemService(android.app.AppOpsManager::class.java)
+        shadowOf(appOps).setMode(
+            android.app.AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), app.packageName,
+            android.app.AppOpsManager.MODE_IGNORED,
+        )
+        val a = start(Robolectric.buildActivity(com.mdmesh.agent.AppUsageActivity::class.java))
+        val notice = app.getString(R.string.app_usage_no_access)
+        awaitLoaded("the App usage list") {
+            find(a.window.decorView, android.widget.TextView::class.java) { it.text.toString() == notice } != null
+        }
+        return a
+    }
 
     fun exitPinDialog(): Dialog {
         val a = launcher(kiosk)
@@ -305,6 +325,7 @@ class A11yScreens {
         override fun openAgain() = Unit
         override fun requestExit() = Unit
         override fun toggleRinger() = Unit
+        override fun openAppUsage() = Unit
     }
 
     private companion object {

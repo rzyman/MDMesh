@@ -4,7 +4,10 @@ import com.mdmesh.core.command.CommandDispatcher
 import com.mdmesh.core.command.CommandHandler
 import com.mdmesh.core.command.CommandResults
 import com.mdmesh.core.install.InstallIntegrityPolicy
+import com.mdmesh.core.usage.AppUsageReport
+import com.mdmesh.core.usage.AppUsageSource
 import com.mdmesh.proto.AgentCheckInResponse
+import com.mdmesh.proto.AppUsageDayDto
 import com.mdmesh.proto.CommandEnvelope
 import com.mdmesh.proto.CommandResult
 import com.mdmesh.proto.CommandStatus
@@ -87,6 +90,7 @@ class CheckInCoordinatorTest {
         tokens: FakeTokenProvider = FakeTokenProvider("t"),
         identity: FakeIdentity = FakeIdentity(initialId = identityId, initialSecret = "sek-1"),
         wipeHold: FactoryResetWipeHold = FactoryResetWipeHold(),
+        appUsageReport: AppUsageReport = AppUsageReport.none(),
     ): CheckInCoordinator {
         val eventSink = events ?: object : com.mdmesh.core.telemetry.EventSink {
             override fun record(type: String, detail: String?) {}
@@ -112,7 +116,53 @@ class CheckInCoordinatorTest {
             installIntegrity = installIntegrity,
             ioDispatcher = ioDispatcher,
             wipeHold = wipeHold,
+            appUsageReport = appUsageReport,
         )
+    }
+
+    /** A phone that shares one day of WhatsApp, on a clock the test moves. */
+    private class SharedWeek : AppUsageSource {
+        val week = listOf(AppUsageDayDto("2026-12-16", "com.whatsapp", 1834))
+        override fun usageAccessGranted() = true
+        override fun foregroundTimeLastWeek() = week
+    }
+
+    @Test
+    fun `sends the phone's week, then not again until a quarter of an hour after the server took it`() = runTest {
+        val api = FakeMdmApi()
+        var clock = 0L
+        val source = SharedWeek()
+        val coordinator = coordinator(api, PendingResults(), appUsageReport = AppUsageReport(source) { clock })
+
+        coordinator.runOnce()
+        clock += AppUsageReport.RESEND_AFTER_MS - 1
+        coordinator.runOnce()
+        clock += 1
+        coordinator.runOnce()
+
+        assertEquals(listOf(source.week, null, source.week), api.checkInRequests.map { it.appUsage })
+    }
+
+    @Test
+    fun `a check-in that failed leaves the week due`() = runTest {
+        val api = FakeMdmApi().apply { checkInThrows = IOException("offline") }
+        val source = SharedWeek()
+        val coordinator = coordinator(api, PendingResults(), appUsageReport = AppUsageReport(source) { 0L })
+
+        runCatching { coordinator.runOnce() }
+        api.checkInThrows = null
+        coordinator.runOnce()
+
+        assertEquals(listOf(source.week, source.week), api.checkInRequests.map { it.appUsage })
+    }
+
+    @Test
+    fun `a phone that shares no usage sends none`() = runTest {
+        val api = FakeMdmApi()
+
+        coordinator(api, PendingResults()).runOnce()
+
+        assertNull(api.checkInRequests.single().appUsage)
     }
 
     private fun command(id: String) =

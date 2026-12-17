@@ -50,6 +50,8 @@ import com.mdmesh.core.command.handlers.PolicyApplyHandler
 import com.mdmesh.core.device.AppInventoryCollector
 import com.mdmesh.core.device.HardwareIdCollector
 import com.mdmesh.core.sync.HardwareIdSource
+import com.mdmesh.core.usage.AppUsageSource
+import com.mdmesh.core.usage.UsageStatsAppUsage
 import com.mdmesh.core.sync.LastCheckIn
 import com.mdmesh.core.sync.SharedPrefsLastCheckIn
 import com.mdmesh.core.sync.WipeHoldExpiryWorker
@@ -218,12 +220,14 @@ object AgentModule {
 
     @Provides
     @Singleton
+    @Suppress("LongParameterList") // A DI provider: each parameter is one injected collaborator of the matrix.
     fun provideCapabilityCollector(
         @ApplicationContext context: Context,
         registry: CapabilityRegistry,
         remoteTierDetector: RemoteControlTierDetector,
         oemAdapter: OemAdapter,
         handle: DpmHandle,
+        appUsage: AppUsageSource,
     ): CapabilityCollector {
         return CapabilityCollector(
             agentVersion = BuildConfig.VERSION_NAME,
@@ -238,8 +242,13 @@ object AgentModule {
             // the server's capability gate won't queue an app.install we can't perform.
             deviceOwnerAppManagementKeys = AppManagement.DEVICE_OWNER_KEYS,
             deviceActionKeys = DeviceAction.ADVERTISED_KEYS,
+            usageAccessGranted = appUsage::usageAccessGranted,
         )
     }
+
+    /** The phone's usage log behind its interface (keeps :core sync Android-free). */
+    @Provides
+    fun provideAppUsageSource(reader: UsageStatsAppUsage): AppUsageSource = reader
 
     /** Expose the collector behind its interface for the Android-free sync/enroll logic. */
     @Provides

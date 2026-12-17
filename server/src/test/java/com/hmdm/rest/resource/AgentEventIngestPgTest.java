@@ -16,12 +16,15 @@ import com.hmdm.persistence.mapper.AgentDeviceMapper;
 import com.hmdm.persistence.mapper.DeviceEventMapper;
 import com.hmdm.persistence.mapper.DeviceStateMapper;
 import com.hmdm.rest.json.Response;
+import com.hmdm.rest.json.agent.AgentAppUsageDay;
 import com.hmdm.rest.json.agent.AgentCheckInRequest;
 import com.hmdm.rest.json.agent.AgentCheckInResponse;
 import com.hmdm.rest.json.agent.AgentCommandResult;
 import com.hmdm.rest.json.agent.AgentDeviceState;
 import com.hmdm.rest.json.agent.AgentTelemetryEvent;
 import com.hmdm.rest.resource.support.AppReconciler;
+import com.hmdm.rest.resource.support.AppUsageDays;
+import com.hmdm.rest.resource.support.AppUsageDaysTest;
 import com.hmdm.rest.resource.support.ConfigAppInstaller;
 import com.hmdm.rest.resource.support.InstallHashes;
 import com.hmdm.rest.resource.support.KioskLockoutAlert;
@@ -49,6 +52,8 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -81,6 +86,7 @@ public class AgentEventIngestPgTest {
 
     private static String schema;
     private static AgentResource resource;
+    private static AgentCommandDAO commandDAO;
 
     @BeforeClass
     public static void setUpClass() throws Exception {
@@ -136,8 +142,9 @@ public class AgentEventIngestPgTest {
                 addMapperClass(DeviceEventMapper.class);
             }
         });
+        commandDAO = injector.getInstance(AgentCommandDAO.class);
         resource = new AgentResource(new AgentCheckInLimitsTest.FakeUnsecureDAO(), null,
-                injector.getInstance(AgentCommandDAO.class), new ConfigAppInstaller(null, null, null, null),
+                commandDAO, new ConfigAppInstaller(null, null, null, null),
                 new AgentCheckInLimitsTest.NoopReconciler(), new AppReconciler(null, null, null, null),
                 new AgentCheckInLimitsTest.NoopRequeuer(), new InstallHashes(null, null),
                 new KioskLockoutAlert(null, null, null), null);
@@ -145,7 +152,8 @@ public class AgentEventIngestPgTest {
 
     @Before
     public void emptyTables() throws Exception {
-        sql("TRUNCATE " + schema + ".device_event, " + schema + ".device_state, " + schema + ".agentCommand",
+        sql("TRUNCATE " + schema + ".device_event, " + schema + ".device_state, " + schema + ".agentCommand, "
+                        + schema + ".device_app_usage",
                 "UPDATE " + schema + ".devices SET lastUpdate = 0");
     }
 
@@ -269,6 +277,72 @@ public class AgentEventIngestPgTest {
         } finally {
             sql("ALTER TABLE " + schema + ".device_state DROP CONSTRAINT no_kiosk_return");
         }
+    }
+
+    private static String today() {
+        return LocalDate.now(ZoneOffset.UTC).toString();
+    }
+
+    /** device_app_usage of the test device: "day package seconds", by day and package. */
+    private static List<String> storedAppUsage() throws Exception {
+        List<String> rows = new ArrayList<>();
+        try (Connection c = connect(); Statement s = c.createStatement(); ResultSet r = s.executeQuery(
+                "SELECT day, packageName, foregroundSeconds FROM " + schema + ".device_app_usage "
+                        + "ORDER BY day, packageName")) {
+            while (r.next()) rows.add(r.getString(1) + " " + r.getString(2) + " " + r.getInt(3));
+        }
+        return rows;
+    }
+
+    private static Response checkinAppUsage(AgentAppUsageDay... days) {
+        AgentCheckInRequest req = new AgentCheckInRequest();
+        req.setDeviceId(AgentCheckInLimitsTest.DEVICE);
+        req.setProtocolVersion("1.13");
+        req.setAppUsage(Arrays.asList(days));
+        return checkin(req);
+    }
+
+    @Test
+    public void aDayReportedAgainKeepsTheLargerTime() throws Exception {
+        String yesterday = LocalDate.now(ZoneOffset.UTC).minusDays(1).toString();
+        checkinAppUsage(AppUsageDaysTest.usage(yesterday, "com.whatsapp", 600L),
+                AppUsageDaysTest.usage(today(), "com.whatsapp", 60L),
+                AppUsageDaysTest.usage(today(), "com.whatsapp", 90L));
+        // Today grew; yesterday's events aged out on the device, so it reports less: the stored time stays.
+        assertEquals(Response.ResponseStatus.OK, checkinAppUsage(
+                AppUsageDaysTest.usage(yesterday, "com.whatsapp", 120L),
+                AppUsageDaysTest.usage(today(), "com.whatsapp", 300L),
+                AppUsageDaysTest.usage(today(), "org.mozilla.firefox", 5L)).getStatus());
+        assertEquals(Arrays.asList(yesterday + " com.whatsapp 600", today() + " com.whatsapp 300",
+                today() + " org.mozilla.firefox 5"), storedAppUsage());
+    }
+
+    @Test
+    public void readsEachAppsTotalFromADayOnMostUsedFirst() throws Exception {
+        assertNull(commandDAO.lastAppUsageDay(AgentCheckInLimitsTest.DEVICE));
+        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+        checkinAppUsage(AppUsageDaysTest.usage(today.minusDays(2).toString(), "org.mozilla.firefox", 999L),
+                AppUsageDaysTest.usage(today.minusDays(1).toString(), "com.whatsapp", 100L),
+                AppUsageDaysTest.usage(today.minusDays(1).toString(), "org.mozilla.firefox", 20L),
+                AppUsageDaysTest.usage(today.toString(), "com.whatsapp", 50L),
+                AppUsageDaysTest.usage(today.toString(), "com.android.chrome", 50L));
+        assertEquals(today, commandDAO.lastAppUsageDay(AgentCheckInLimitsTest.DEVICE));
+        List<String> totals = new ArrayList<>();
+        for (com.hmdm.rest.json.agent.AppUsageView.App a
+                : commandDAO.appUsageSince(AgentCheckInLimitsTest.DEVICE, today.minusDays(1))) {
+            totals.add(a.getPackageName() + " " + a.getForegroundSeconds());
+        }
+        assertEquals(Arrays.asList("com.whatsapp 150", "com.android.chrome 50", "org.mozilla.firefox 20"), totals);
+    }
+
+    @Test
+    public void deletesOnlyTheDaysNoLongerKept() throws Exception {
+        LocalDate oldestKept = AppUsageDays.oldestKept(LocalDate.now(ZoneOffset.UTC));
+        checkinAppUsage(AppUsageDaysTest.usage(oldestKept.toString(), "com.whatsapp", 60L));
+        sql("INSERT INTO " + schema + ".device_app_usage VALUES ('" + AgentCheckInLimitsTest.DEVICE + "', '"
+                + oldestKept.minusDays(1) + "', 'com.whatsapp', 30)");
+        assertEquals(1, commandDAO.deleteAppUsageBefore(oldestKept));
+        assertEquals(Collections.singletonList(oldestKept + " com.whatsapp 60"), storedAppUsage());
     }
 
     /** The device-sent state strings AgentResource has a storage rule for (storable, validRevision). */
@@ -500,7 +574,7 @@ public class AgentEventIngestPgTest {
         // any column, or with the NUL PostgreSQL refuses. A refused state would be skipped, so its row must be there.
         String tooLong = new String(new char[AgentResource.MAX_RESULT_DETAIL_CHARS + 1]).replace('\0', 'a');
         for (Class<?> part : Arrays.asList(AgentCheckInRequest.class, AgentDeviceState.class, AgentCommandResult.class,
-                AgentTelemetryEvent.class)) {
+                AgentTelemetryEvent.class, AgentAppUsageDay.class)) {
             for (Field f : part.getDeclaredFields()) {
                 if (f.getType() != String.class || Modifier.isStatic(f.getModifiers())
                         || f.getName().equals("deviceId")) continue;
@@ -512,9 +586,12 @@ public class AgentEventIngestPgTest {
                     result.setCommandId(value("id", "agentCommand"));
                     result.setStatus("accepted");
                     req.setResults(Collections.singletonList(result));
+                    AgentAppUsageDay usage = AppUsageDaysTest.usage(today(), "com.whatsapp", 60L);
+                    req.setAppUsage(Collections.singletonList(usage));
                     f.setAccessible(true);
                     f.set(part == AgentCheckInRequest.class ? req : part == AgentDeviceState.class ? req.getState()
-                            : part == AgentCommandResult.class ? result : req.getEvents().get(0), hostile);
+                            : part == AgentCommandResult.class ? result : part == AgentAppUsageDay.class ? usage
+                            : req.getEvents().get(0), hostile);
 
                     String what = part.getSimpleName() + "." + f.getName();
                     assertEquals(what, Response.ResponseStatus.OK, checkin(req).getStatus());

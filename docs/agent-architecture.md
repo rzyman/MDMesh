@@ -236,3 +236,13 @@ permission; devices enrolled by QR code used to lack the background one (agent 0
 most every 15 minutes. The fix callback runs on the binder thread and telemetry on Dispatchers.IO, so a check-in never
 blocks the main thread. With no cached position, "GPS (fresh fix)" gets up to 30 seconds for a first fix at most once
 every 15 minutes; otherwise a fix has 5 seconds.
+
+## App usage
+
+`core/usage`: while the phone gives the agent Usage access (an app op, not a runtime permission, so the Device Owner
+doesn't grant it), `UsageStatsAppUsage` reads the phone's usage log for the last 7 days of its calendar and
+`ForegroundTime` counts each app from its activity's resumed event to its paused one, the screen going off or the
+lock screen, split at midnight. The agent's own screens are left out. A check-in carries the whole week at most every
+15 minutes (`AppUsageReport`), and the capability matrix lists `appUsage` while the access lasts. The kiosk grid's
+clock button opens `AppUsageActivity`, which reads the same week; the status screen offers the access while it is
+missing.

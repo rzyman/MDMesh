@@ -11,5 +11,77 @@
   },
   "app.notFound.title": {
     "defaultMessage": "Page not found"
+  },
+  "device.appUsage.column.app": {
+    "defaultMessage": "App"
+  },
+  "device.appUsage.column.package": {
+    "defaultMessage": "Package"
+  },
+  "device.appUsage.column.share": {
+    "defaultMessage": "Share"
+  },
+  "device.appUsage.column.time": {
+    "defaultMessage": "Time"
+  },
+  "device.appUsage.empty.body": {
+    "defaultMessage": "Pick a longer range."
+  },
+  "device.appUsage.empty.title": {
+    "defaultMessage": "No app on screen in this range"
+  },
+  "device.appUsage.loadFailed": {
+    "defaultMessage": "the app usage"
+  },
+  "device.appUsage.loading": {
+    "defaultMessage": "Loading the app usage"
+  },
+  "device.appUsage.noAccess.body": {
+    "defaultMessage": "Give the MDMesh agent usage access on the phone: open the agent’s status screen and tap Grant usage access, or run <code>{command}</code> from a computer. The last week shows up with the phone’s next check-in."
+  },
+  "device.appUsage.noAccess.title": {
+    "defaultMessage": "The phone doesn’t share its app usage"
+  },
+  "device.appUsage.range": {
+    "defaultMessage": "Time range"
+  },
+  "device.appUsage.range.days": {
+    "defaultMessage": "{days} days"
+  },
+  "device.appUsage.range.today": {
+    "defaultMessage": "Today"
+  },
+  "device.appUsage.refresh": {
+    "defaultMessage": "Refresh"
+  },
+  "device.appUsage.share": {
+    "defaultMessage": "{share, number, ::percent} of the time"
+  },
+  "device.appUsage.stopped": {
+    "defaultMessage": "The phone no longer shares its app usage. Below is what it reported before."
+  },
+  "device.appUsage.subtitle": {
+    "defaultMessage": "Time each app was on screen while the screen was on and unlocked, by the phone’s own calendar."
+  },
+  "device.appUsage.summary": {
+    "defaultMessage": "{time} in total · up to {day}"
+  },
+  "device.appUsage.tab": {
+    "defaultMessage": "App usage"
+  },
+  "device.appUsage.table": {
+    "defaultMessage": "Time per app"
+  },
+  "device.appUsage.time": {
+    "defaultMessage": "{hours, plural, =0 {{minutes} min} other {{hours} h {minutes} min}}"
+  },
+  "device.appUsage.title": {
+    "defaultMessage": "App usage"
+  },
+  "device.appUsage.waiting.body": {
+    "defaultMessage": "It arrives with the phone’s next check-in."
+  },
+  "device.appUsage.waiting.title": {
+    "defaultMessage": "No app usage reported yet"
   }
 }

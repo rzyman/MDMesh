@@ -32,6 +32,9 @@
     <string name="status_kiosk_body_locked">This device is locked to the kiosk.</string>
     <string name="status_kiosk_body_ready">A kiosk is set up for this device but isn\'t running.</string>
     <string name="status_kiosk_body_off">No kiosk is running on this device.</string>
+    <string name="status_usage_title">App usage</string>
+    <string name="status_usage_body">To show how long each app is used, here and in the MDMesh console, turn on Usage access for MDMesh.</string>
+    <string name="status_usage_grant">Grant usage access</string>
     <string name="status_agent_version">%1$s (build %2$d)</string>
     <string name="status_enrolling">Enrolling…</string>
     <string name="status_enrolling_error_title">Enrolment hasn\'t finished</string>
@@ -69,6 +72,15 @@
     <string name="kiosk_ringer_sound">Ringer: sound on. Tap for vibrate.</string>
     <string name="kiosk_ringer_vibrate">Ringer: vibrate. Tap for silent.</string>
     <string name="kiosk_ringer_silent">Ringer: silent. Tap for sound.</string>
+    <string name="kiosk_app_usage">App usage</string>
+    <string name="app_usage_title">App usage</string>
+    <string name="app_usage_subtitle">Time on screen, today and in the last 7 days</string>
+    <string name="app_usage_times">Today %1$s · 7 days %2$s</string>
+    <string name="app_usage_hours_minutes">%1$d h %2$d min</string>
+    <string name="app_usage_minutes">%1$d min</string>
+    <string name="app_usage_empty">No app was on screen in the last 7 days.</string>
+    <string name="app_usage_no_access">This phone doesn\'t share how long apps are used.</string>
+    <string name="app_usage_close">Close</string>
     <string name="kiosk_exit_title">Exit kiosk</string>
     <string name="kiosk_exit_message">Enter the exit PIN to leave the kiosk.</string>
     <string name="kiosk_exit_pin_hint">Exit PIN</string>

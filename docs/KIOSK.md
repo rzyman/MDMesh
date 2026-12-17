@@ -75,6 +75,12 @@ and back, and the switch follows changes made with the volume keys. Silent needs
 gives the agent as Device Owner; a device that refuses it skips silent. The switch is hidden while **Lock volume buttons
 (kiosk)** is on, because the device is muted then. It has no setting.
 
+A clock button sits beside the ringer switch while the phone gives the agent Usage access. It opens a list, in the
+kiosk's colours, of each app's time on screen today and over the last 7 days, the most used today first; **Close**
+or Back returns to the grid. Time counts only while the screen is on and unlocked. The console shows the same times on
+the device's **App usage** tab. To give the access, see [Upgrading](UPGRADING.md#app-usage-access); without it the
+button is hidden. It has no setting.
+
 **Background image** (agent 0.5.0 or later) puts a PNG, JPEG or WebP photo behind the launcher, with **Fill** or **Fit**
 placement. It can be up to 10 MB and 16 megapixels. Devices download it over HTTPS only and keep the background color
 if anything goes wrong.

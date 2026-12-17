@@ -3,13 +3,18 @@
 // hands them over with the device value (withCoreParts), and the contributions here only pick theirs out. So core
 // and extension tabs share one host: ordering, `requires`, the error boundary and the `?tab=` URL.
 import type { ReactNode } from 'react';
-import { IconApps, IconControl, IconHistory, IconPin, IconPulse } from '../../ui/icons';
+import { defineMessages } from 'react-intl';
+import { IconApps, IconClock, IconControl, IconHistory, IconPin, IconPulse } from '../../ui/icons';
 import type { KeyValueItem } from '../../ui/KeyValueList';
 import { coreComponent, type DeviceContextValue, type DeviceRailGroupContribution, type DeviceTabContribution } from '../types';
 import { useDevice } from '../useDevice';
 import { ORDER } from './order';
 
 type CoreTab = keyof typeof ORDER.deviceTab;
+
+const messages = defineMessages({
+  usageTab: { id: 'device.appUsage.tab', defaultMessage: 'App usage' },
+});
 type CoreRailGroup = keyof typeof ORDER.deviceRailGroup;
 
 /**
@@ -52,6 +57,8 @@ export const CORE_DEVICE_TABS: readonly DeviceTabContribution[] = [
   coreTab('control', 'Control', IconControl),
   coreTab('telemetry', 'Telemetry', IconPulse),
   coreTab('apps', 'Apps', IconApps),
+  // A tab's label is a plain string, read outside React: the English until the host translates labels.
+  coreTab('usage', messages.usageTab.defaultMessage, IconClock),
   { ...coreTab('activity', 'Activity', IconHistory), count: (d) => partsOf(d)?.activityCount },
   coreTab('location', 'Location', IconPin),
 ];

@@ -10,6 +10,7 @@ import com.mdmesh.core.store.DeviceIdentity
 import com.mdmesh.core.telemetry.EventLog
 import com.mdmesh.core.telemetry.EventSink
 import com.mdmesh.core.telemetry.TelemetrySource
+import com.mdmesh.core.usage.AppUsageReport
 import com.mdmesh.proto.AgentCheckInRequest
 import com.mdmesh.proto.EventType
 import androidx.annotation.VisibleForTesting
@@ -69,6 +70,7 @@ class CheckInCoordinator @Inject constructor(
      * check-in.
      */
     private val wipeHold: FactoryResetWipeHold = FactoryResetWipeHold(),
+    private val appUsageReport: AppUsageReport = AppUsageReport.none(),
 ) {
 
     @VisibleForTesting
@@ -224,6 +226,7 @@ class CheckInCoordinator @Inject constructor(
         val matrix = capabilitySource.matrix(deviceId)
         val acks = pending.drain()
         val bufferedEvents = eventSink.drain(eventBatch)
+        val appUsage = runCatching { appUsageReport.weekDueForCheckIn() }.getOrNull()
 
         sending()
         val response = try {
@@ -237,6 +240,7 @@ class CheckInCoordinator @Inject constructor(
                     telemetry = runCatching { telemetrySource.snapshot() }.getOrNull(),
                     events = bufferedEvents,
                     hardwareId = runCatching { hardwareIdSource.get() }.getOrNull(),
+                    appUsage = appUsage,
                 ),
             )
         } catch (t: Throwable) {
@@ -253,6 +257,7 @@ class CheckInCoordinator @Inject constructor(
         }
         // The server answered: recorded now, not after the commands (an app.install can download for minutes).
         syncStatus.recordSuccess()
+        if (appUsage != null) appUsageReport.markDelivered()
         pending.delivered(data.resultsAccepted)
         eventSink.delivered(data.eventsAccepted)
         // A server that says how many events it took (protocol 1.12) takes up to the whole buffer; one that doesn't (an

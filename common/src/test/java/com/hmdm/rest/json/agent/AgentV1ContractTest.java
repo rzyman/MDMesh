@@ -7,6 +7,7 @@ import java.util.Collections;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -54,6 +55,18 @@ public class AgentV1ContractTest {
         assertEquals("dev-1", r.getDeviceId());
         assertEquals("14", r.getState().getAndroidRelease());
         assertEquals("0123abcd", r.getState().getAppliedConfigRevision());
+    }
+
+    /** Protocol 1.13: the last seven days' foreground time per app; older agents leave it out. */
+    @Test
+    public void checkin_1_13_carries_app_usage() throws Exception {
+        AgentCheckInRequest r = load("checkin-app-usage.json", AgentCheckInRequest.class);
+        assertEquals(2, r.getAppUsage().size());
+        AgentAppUsageDay first = r.getAppUsage().get(0);
+        assertEquals("2026-12-15", first.getDay());
+        assertEquals("com.whatsapp", first.getPackageName());
+        assertEquals(Long.valueOf(1834), first.getForegroundSeconds());
+        assertNull(load("checkin.json", AgentCheckInRequest.class).getAppUsage());
     }
 
     /** Response fields the agent parses must keep their names. */

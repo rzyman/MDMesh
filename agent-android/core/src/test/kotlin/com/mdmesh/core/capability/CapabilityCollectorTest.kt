@@ -1,5 +1,6 @@
 package com.mdmesh.core.capability
 
+import com.mdmesh.proto.APP_USAGE_CAPABILITY
 import com.mdmesh.proto.DeviceAction
 import com.mdmesh.proto.OemCapability
 import com.mdmesh.proto.RemoteControlCapability
@@ -14,7 +15,11 @@ import org.junit.Test
  */
 class CapabilityCollectorTest {
 
-    private fun collector(deviceActionKeys: List<String> = listOf("lock"), isDeviceOwner: () -> Boolean) = CapabilityCollector(
+    private fun collector(
+        deviceActionKeys: List<String> = listOf("lock"),
+        usageAccessGranted: () -> Boolean = { false },
+        isDeviceOwner: () -> Boolean,
+    ) = CapabilityCollector(
         agentVersion = "0.2.5",
         agentPackage = "com.mdmesh.agent",
         isDeviceOwner = isDeviceOwner,
@@ -23,6 +28,7 @@ class CapabilityCollectorTest {
         oem = { OemCapability() },
         deviceOwnerAppManagementKeys = listOf("silentInstall"),
         deviceActionKeys = deviceActionKeys,
+        usageAccessGranted = usageAccessGranted,
         buildInfo = BuildInfo(sdkInt = 33, release = "13", manufacturer = "Test", model = "Unit"),
     )
 
@@ -52,6 +58,19 @@ class CapabilityCollectorTest {
         assertEquals("Unit", m.device.model)
         assertEquals(listOf("wifi", "bluetooth"), m.capabilities.policy)
         assertEquals(listOf("lock"), m.capabilities.device)
+    }
+
+    @Test
+    fun `advertises appUsage only while the phone gives usage access, asked on every collect`() {
+        var granted = false
+        val collector = collector(usageAccessGranted = { granted }) { true }
+
+        val before = collector.collect("dev-4")
+        granted = true // turned on in Settings between two check-ins
+        val after = collector.collect("dev-4")
+
+        assertEquals(listOf("lock"), before.capabilities.device)
+        assertEquals(listOf("lock", APP_USAGE_CAPABILITY), after.capabilities.device)
     }
 
     @Test

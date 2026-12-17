@@ -2,6 +2,7 @@ package com.mdmesh.agent.ui
 
 import android.app.ActivityManager
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.util.LruCache
@@ -41,16 +42,30 @@ class KioskAppLoader(private val context: Context) {
             ?.also { labels.put(pkg, it) }
     }
 
+    /**
+     * The installed ones of [packages], in order, opened from the kiosk or not: the App usage list names every app the
+     * phone counted. A package no longer installed is left out.
+     */
+    suspend fun loadInstalled(packages: List<String>): List<KioskApp> = withContext(Dispatchers.IO) {
+        val dpi = context.resources.configuration.densityDpi
+        packages.distinct().mapNotNull { pkg ->
+            runCatching { packageManager.getApplicationInfo(pkg, 0) }.getOrNull()?.let { describe(pkg, it, dpi) }
+        }
+    }
+
     private fun loadOne(pkg: String, densityDpi: Int): KioskApp? {
         val app = runCatching { packageManager.getApplicationInfo(pkg, 0) }.getOrNull()
             ?.takeIf { KioskLaunch.opensFromKiosk(packageManager, pkg) }
             ?: return null
-        return icon(pkg, densityDpi)?.let { icon ->
+        return describe(pkg, app, densityDpi)
+    }
+
+    private fun describe(pkg: String, app: ApplicationInfo, densityDpi: Int): KioskApp? =
+        icon(pkg, densityDpi)?.let { icon ->
             val label = runCatching { packageManager.getApplicationLabel(app).toString() }.getOrDefault(pkg)
             labels.put(pkg, label)
             KioskApp(pkg, label, icon)
         }
-    }
 
     private fun icon(pkg: String, densityDpi: Int): Drawable? {
         val updated = runCatching { packageManager.getPackageInfo(pkg, 0).lastUpdateTime }.getOrDefault(0L)

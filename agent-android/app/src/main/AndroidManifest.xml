@@ -34,6 +34,13 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Report location while parked/backgrounded (Android 10+); DO auto-grants it at provisioning. -->
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <!--
+        App usage time (the kiosk's list and the console's App usage tab). Special access: declaring it grants nothing;
+        the user turns on Usage access in Settings, or an admin runs appops over adb.
+    -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
 
     <!--
         Package visibility. A Device-Owner fleet agent legitimately manages arbitrary
@@ -91,6 +98,13 @@
             android:launchMode="singleInstance"
             android:excludeFromRecents="true"
             android:stateNotNeeded="true"
+            android:lockTaskMode="if_whitelisted" />
+
+        <!-- The kiosk grid's App usage list (the clock button). Allowed in lock task: the agent's package always is. -->
+        <activity
+            android:name=".AppUsageActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
             android:lockTaskMode="if_whitelisted" />
 
         <!-- HOME claim, disabled by default. kiosk.enter enables it + pins it as the persistent
